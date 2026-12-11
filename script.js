@@ -131,6 +131,11 @@ const today = new Intl.DateTimeFormat('en-CA', { timeZone: zone, dateStyle: 'sho
 ['checkInDate', 'checkOutDate', 'dayUseDate'].forEach(id => { field(id).min = today; });
 updateSummary();
 
+const sharedAmenities = document.querySelectorAll('#shared-amenity-list > li');
+document.querySelectorAll('[data-shared-amenities]').forEach(list => {
+  list.replaceChildren(...Array.from(sharedAmenities, amenity => amenity.cloneNode(true)));
+});
+
 document.querySelectorAll('[data-bungalow]').forEach(button => {
   button.addEventListener('click', () => {
     field('bungalow').value = button.dataset.bungalow;

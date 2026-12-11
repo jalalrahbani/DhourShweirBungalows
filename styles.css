@@ -77,12 +77,17 @@ h1, h2 { font: 600 clamp(2.75rem, 5vw, 4.65rem)/1.06 var(--serif); letter-spacin
 .card-topline { display: grid; gap: 5px; }
 .card-topline h3 { font: 600 1.65rem/1.16 var(--serif); }
 .capacity, .card-body p, .feature-list { font-size: .9rem; color: var(--muted); }
+.card-body .card-highlight { padding: 8px 10px; border-radius: 6px; background: var(--moss); color: var(--forest); font-weight: 700; }
+.card-amenities h4 { margin: 0 0 6px; font-size: .86rem; }
+.card-amenities a { text-underline-offset: 3px; }
 .pricing-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 0; border-block: 1px solid var(--line); }
 .pricing-box div { display: flex; flex-direction: column; gap: 1px; }
 .pricing-box span { font-size: .76rem; color: var(--muted); }
 .pricing-box strong { font-size: 1.12rem; }
 .feature-list { list-style: none; display: grid; gap: 4px; padding: 0; }
-.feature-list i { width: 1.15em; color: var(--success); }
+.feature-list:empty { display: none; }
+.feature-list li { display: grid; grid-template-columns: 1.15em minmax(0, 1fr); gap: 6px; align-items: baseline; }
+.feature-list i { color: var(--success); text-align: center; }
 .card-button { margin-top: auto; align-self: start; }
 
 .gallery-section { background: var(--cream); border-top: 1px solid var(--sand); }
@@ -99,7 +104,7 @@ h1, h2 { font: 600 clamp(2.75rem, 5vw, 4.65rem)/1.06 var(--serif); letter-spacin
 .booking-layout, .amenities-grid, .contact-grid { display: grid; gap: clamp(20px, 5vw, 60px); grid-template-columns: 1.3fr .7fr; align-items: start; }
 .booking-panel, .availability-panel, .owner-card, .not-included { padding: clamp(18px, 4vw, 34px); background: var(--white); border: 1px solid var(--line); border-radius: 12px; }
 .booking-panel > p, .availability-panel > p, .owner-toolbar p { color: var(--muted); margin-block: 8px 20px; }
-.availability-panel h3, .amenity-card h3, .not-included h3 { font: 400 2rem/1.05 var(--serif); }
+.availability-panel h3, .not-included h3 { font: 400 2rem/1.05 var(--serif); }
 .availability-panel { background: var(--moss); }
 .booking-steps { padding-left: 22px; display: grid; gap: 12px; }
 .booking-form { display: grid; gap: 14px; }
@@ -122,9 +127,6 @@ textarea { resize: vertical; }
 
 .amenities-section { background: var(--cream); }
 .amenity-cards { display: grid; gap: 12px; margin-top: 20px; }
-.amenity-card { display: flex; align-items: start; gap: 10px; }
-.amenity-card h3 { font-size: 1.35rem; }
-.amenity-card i { margin-top: 4px; }
 .not-included ul { padding-left: 20px; margin-top: 10px; }
 .contact-grid p { margin-top: 10px; }
 .contact-cards { display: grid; gap: 6px; }
