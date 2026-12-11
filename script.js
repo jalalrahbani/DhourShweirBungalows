@@ -1,307 +1,158 @@
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyp7d0qYzx2SfFHKU8y4BWBfPE8m-tqwscnmokJ_nD7OVyC-T5rJACHwbIM2xwsQ5sY/exec';
-const WHISH_NUMBER = '+961 03 868418';
+import { cabins, localTime, money, reference, rpc, whatsapp, zone } from './booking-api.js';
 
-const BUNGALOWS = {
-  b1: {
-    name: 'B1 – Cozy & Intimate',
-    overnightPrice: 100,
-    dayUsePrice: 100,
-    capacity: '1–2 guests',
-    maxGuests: 2
-  },
-  b2: {
-    name: 'B2 – Family-friendly Comfort',
-    overnightPrice: 150,
-    dayUsePrice: 110,
-    capacity: '2–4 guests',
-    maxGuests: 4
-  },
-  b3: {
-    name: 'B3 – Spacious Luxury',
-    overnightPrice: 200,
-    dayUsePrice: 150,
-    capacity: '4–6 guests',
-    maxGuests: 6
-  }
-};
+const field = (id) => document.getElementById(id);
+const form = field('bookingForm');
+const submit = form.querySelector('[type="submit"]');
+const check = field('checkAvailability');
+const status = field('formStatus');
+let request = null;
 
-function $(selector) {
-  return document.querySelector(selector);
-}
-
-function formatUsd(amount) {
-  return `$${Number(amount || 0).toLocaleString('en-US')}`;
-}
-
-function getTodayISO() {
-  const today = new Date();
-  today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
-  return today.toISOString().split('T')[0];
-}
-
-function getOvernightPeriods(checkInDate, checkOutDate) {
-  if (!checkInDate || !checkOutDate) return 1;
-  const start = new Date(`${checkInDate}T00:00:00`);
-  const end = new Date(`${checkOutDate}T00:00:00`);
-  const diff = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
-  return Math.max(diff, 1);
-}
-
-function calculateBooking() {
-  const bungalowKey = $('#bungalow')?.value || 'b1';
-  const bookingType = $('#bookingType')?.value || 'overnight';
-  const bungalow = BUNGALOWS[bungalowKey];
-  const checkInDate = $('#checkInDate')?.value;
-  const checkOutDate = $('#checkOutDate')?.value;
-
-  let periods = 1;
-  let unitPrice = bungalow.overnightPrice;
-  let label = '24-hour stay';
-
-  if (bookingType === 'day-use') {
-    unitPrice = bungalow.dayUsePrice;
-    label = 'day use, strict 8 hours';
-  } else {
-    periods = getOvernightPeriods(checkInDate, checkOutDate);
-  }
-
-  const total = unitPrice * periods;
-  return { bungalowKey, bungalow, bookingType, periods, unitPrice, label, total };
-}
-
-function updatePriceSummary() {
-  const calc = calculateBooking();
-  $('#estimatedTotal').textContent = formatUsd(calc.total);
-  $('#summaryText').textContent = `${calc.bungalow.name}, ${calc.label}, ${calc.periods} ${calc.periods === 1 ? 'period' : 'periods'}.`;
-
-  const guestsInput = $('#guests');
-  if (guestsInput) {
-    guestsInput.max = calc.bungalow.maxGuests;
-    if (Number(guestsInput.value) > calc.bungalow.maxGuests) guestsInput.value = calc.bungalow.maxGuests;
+function showStatus(message, state = '', link) {
+  status.className = ['form-status', state].filter(Boolean).join(' ');
+  status.textContent = message;
+  if (link) {
+    const anchor = document.createElement('a');
+    anchor.href = link;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    anchor.textContent = 'Continue on WhatsApp';
+    status.append(' ', anchor);
   }
 }
 
-function toggleBookingFields() {
-  const type = $('#bookingType').value;
-  const overnight = $('#overnightFields');
-  const dayUse = $('#dayUseFields');
-  const checkIn = $('#checkInDate');
-  const checkOut = $('#checkOutDate');
-  const dayUseDate = $('#dayUseDate');
-  const startTime = $('#preferredStartTime');
+function stayFields() {
+  const dayUse = field('bookingType').value === 'day-use';
+  return {
+    cabin_id: field('bungalow').value,
+    booking_kind: dayUse ? 'day-use' : 'overnight',
+    start_date: field(dayUse ? 'dayUseDate' : 'checkInDate').value,
+    end_date: dayUse ? null : field('checkOutDate').value,
+    arrival: field(dayUse ? 'preferredStartTime' : 'overnightArrival').value
+  };
+}
 
-  if (type === 'day-use') {
-    overnight.classList.add('hidden');
-    dayUse.classList.remove('hidden');
-    checkIn.required = false;
-    checkOut.required = false;
-    dayUseDate.required = true;
-    startTime.required = true;
-  } else {
-    overnight.classList.remove('hidden');
-    dayUse.classList.add('hidden');
-    checkIn.required = true;
-    checkOut.required = true;
-    dayUseDate.required = false;
-    startTime.required = false;
+function updateSummary() {
+  const stay = stayFields();
+  const cabin = cabins[stay.cabin_id];
+  const dayUse = stay.booking_kind === 'day-use';
+  for (const [section, active] of [['overnightFields', !dayUse], ['dayUseFields', dayUse]]) {
+    field(section).classList.toggle('hidden', !active);
+    field(section).querySelectorAll('input').forEach(input => {
+      input.required = active;
+      input.disabled = !active;
+    });
   }
-
-  updatePriceSummary();
+  field('guests').max = cabin.capacity;
+  if (Number(field('guests').value) > cabin.capacity) field('guests').value = cabin.capacity;
+  const days = (Date.parse(stay.end_date) - Date.parse(stay.start_date)) / 86400000;
+  const count = dayUse ? 1 : Math.max(1, Number.isFinite(days) ? days : 1);
+  field('estimatedTotal').textContent = money(cabin[stay.booking_kind] * count);
+  field('summaryText').textContent = cabin.name + ' · ' +
+    (dayUse ? '8-hour day use' : count + (count === 1 ? ' × 24-hour stay' : ' × 24-hour periods'));
 }
 
-function openBooking(bungalowKey) {
-  $('#bungalow').value = bungalowKey;
-  showCalendar(bungalowKey);
-  updatePriceSummary();
-  document.querySelector('#booking').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function showCalendar(bungalowKey) {
-  document.querySelectorAll('.calendar-button').forEach(button => {
-    button.classList.toggle('active', button.dataset.calendar === bungalowKey);
-  });
-
-  document.querySelectorAll('.google-calendar').forEach(calendar => {
-    calendar.classList.toggle('active', calendar.id === `${bungalowKey}-calendar`);
-  });
-}
-
-function validateContactMethod() {
-  const phone = $('#phone').value.trim();
-  const email = $('#email').value.trim();
-  if (!phone && !email) {
-    throw new Error('Please enter at least one contact method: WhatsApp phone or email.');
+function requireDates(stay) {
+  if (!stay.start_date || !stay.arrival || (stay.booking_kind === 'overnight' && !stay.end_date)) {
+    throw new Error('Choose your dates and arrival time first.');
+  }
+  if (stay.end_date && stay.end_date <= stay.start_date) {
+    throw new Error('Check-out must be after check-in.');
   }
 }
 
-function validateDates() {
-  const type = $('#bookingType').value;
-
-  if (type === 'overnight') {
-    const checkIn = $('#checkInDate').value;
-    const checkOut = $('#checkOutDate').value;
-    if (!checkIn || !checkOut) throw new Error('Please select check-in and check-out dates.');
-    if (new Date(checkOut) <= new Date(checkIn)) throw new Error('Check-out date must be after check-in date.');
-  } else {
-    if (!$('#dayUseDate').value || !$('#preferredStartTime').value) {
-      throw new Error('Please select day-use date and preferred start time.');
-    }
-  }
-}
-
-function buildWhatsAppMessage(payload) {
-  const lines = [
-    'Hello DhourShweirBungalows, I submitted a booking request through the website.',
-    `Booking ID: ${payload.bookingId || 'Pending'}`,
-    `Type: ${payload.bookingType}`,
-    `Bungalow: ${payload.bungalow}`,
-    `Name: ${payload.guestName}`,
-    `Phone: ${payload.phone || 'N/A'}`,
-    `Email: ${payload.email || 'N/A'}`,
-    payload.bookingType === '24-hour stay'
-      ? `Dates: ${payload.checkInDate} to ${payload.checkOutDate}`
-      : `Day use: ${payload.dayUseDate}, preferred start ${payload.preferredStartTime}`,
-    `Guests: ${payload.guests}`,
-    `Estimated total: $${payload.totalPrice}`,
-    '',
-    `I understand the booking is confirmed only after full Whish payment to ${WHISH_NUMBER}.`
-  ];
-
-  return lines.join('\n');
-}
-
-async function submitBooking(event) {
-  event.preventDefault();
-  const status = $('#formStatus');
-  status.textContent = '';
-  status.className = 'form-status';
-
+async function withBookingStatus(message, operation) {
+  check.disabled = submit.disabled = true;
+  showStatus(message);
   try {
-    validateContactMethod();
-    validateDates();
-
-    const calc = calculateBooking();
-    const bookingId = `DSB-${Date.now()}`;
-    const bookingTypeLabel = calc.bookingType === 'overnight' ? '24-hour stay' : 'Day use - strict 8 hours';
-
-    const payload = {
-      bookingId,
-      bookingType: bookingTypeLabel,
-      bungalow: calc.bungalow.name,
-      guestName: $('#guestName').value.trim(),
-      phone: $('#phone').value.trim(),
-      email: $('#email').value.trim(),
-      checkInDate: $('#checkInDate').value || '',
-      checkOutDate: $('#checkOutDate').value || '',
-      dayUseDate: $('#dayUseDate').value || '',
-      preferredStartTime: $('#preferredStartTime').value || '',
-      guests: $('#guests').value,
-      periods: calc.periods,
-      unitPrice: calc.unitPrice,
-      totalPrice: calc.total,
-      paymentStatus: 'Pending full Whish payment',
-      bookingStatus: 'Request received - pending manual confirmation',
-      notes: $('#notes').value.trim(),
-      source: 'Website'
-    };
-
-    status.textContent = 'Submitting your booking request...';
-
-    await fetch(GOOGLE_SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    });
-
-    const whatsappUrl = `https://wa.me/9613868418?text=${encodeURIComponent(buildWhatsAppMessage(payload))}`;
-    status.classList.add('success');
-    status.innerHTML = `Request submitted. Your estimated total is <strong>${formatUsd(calc.total)}</strong>. Please continue on WhatsApp to confirm availability and send the Whish payment screenshot: <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer">Open WhatsApp</a>.`;
-
-    event.target.reset();
-    $('#bookingType').value = 'overnight';
-    $('#bungalow').value = calc.bungalowKey;
-    toggleBookingFields();
-    updatePriceSummary();
+    await operation();
   } catch (error) {
-    status.classList.add('error');
-    status.textContent = error.message || 'Something went wrong. Please try again or contact us on WhatsApp.';
+    showStatus(error.message, 'error', error.status >= 500 ? whatsapp : null);
+  } finally {
+    check.disabled = submit.disabled = false;
   }
 }
 
-function initMobileNav() {
-  const button = $('.mobile-menu-button');
-  const links = $('.nav-links');
+check.addEventListener('click', () => {
+  withBookingStatus('Checking your selected time…', async () => {
+    const stay = stayFields();
+    requireDates(stay);
+    const [quote] = await rpc('quote', stay);
+    if (JSON.stringify(stay) !== JSON.stringify(stayFields())) {
+      showStatus('Your selection changed. Check your new dates.');
+      return;
+    }
+    if (!quote.available) {
+      showStatus('That time is unavailable. Choose a different time or bungalow.', 'error');
+      return;
+    }
+    field('estimatedTotal').textContent = money(quote.total);
+    showStatus('Available from ' + localTime(quote.starts_at) + ' to ' + localTime(quote.ends_at) + '.', 'success');
+  });
+});
 
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  withBookingStatus('Saving your request…', async () => {
+    const stay = stayFields();
+    requireDates(stay);
+    const body = {
+      ...stay,
+      name: field('guestName').value.trim(),
+      contact_email: field('email').value.trim(),
+      contact_phone: field('phone').value.trim(),
+      party_size: Number(field('guests').value),
+      guest_notes: field('notes').value.trim()
+    };
+    if (!body.contact_email && !body.contact_phone) throw new Error('Enter a WhatsApp number or email.');
+    const payload = JSON.stringify(body);
+    if (request?.payload !== payload) request = { payload, id: crypto.randomUUID() };
+    const saved = await rpc('submit', { request_id: request.id, ...body });
+    const label = reference(saved.id);
+    const link = whatsapp + '?text=' + encodeURIComponent('Hello, I’d like to follow up on bungalow request ' + label + '.');
+    const currentFields = { ...stayFields(), name: field('guestName').value.trim(),
+      contact_email: field('email').value.trim(), contact_phone: field('phone').value.trim(),
+      party_size: Number(field('guests').value), guest_notes: field('notes').value.trim() };
+    if (JSON.stringify(currentFields) === payload) {
+      form.reset();
+      field('bungalow').value = stay.cabin_id;
+      updateSummary();
+    }
+    request = null;
+    showStatus('Request ' + label + ' saved for ' + money(saved.total) + '. Please wait for confirmation before paying.', 'success', link);
+  });
+});
+
+form.addEventListener('input', () => {
+  updateSummary();
+  if (!submit.disabled) showStatus('');
+});
+
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: zone, dateStyle: 'short' }).format(new Date());
+['checkInDate', 'checkOutDate', 'dayUseDate'].forEach(id => { field(id).min = today; });
+updateSummary();
+
+document.querySelectorAll('[data-bungalow]').forEach(button => {
   button.addEventListener('click', () => {
-    const open = links.classList.toggle('open');
-    button.setAttribute('aria-expanded', String(open));
+    field('bungalow').value = button.dataset.bungalow;
+    updateSummary();
+    showStatus('');
+    field('booking').scrollIntoView();
+    field('bungalow').focus({ preventScroll: true });
   });
+});
 
-  links.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-    links.classList.remove('open');
-    button.setAttribute('aria-expanded', 'false');
-  }));
+const menuButton = document.querySelector('.mobile-menu-button');
+const menu = document.querySelector('.nav-links');
+function showMenu(open) {
+  menu.classList.toggle('open', open);
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
 }
-
-function initRevealAnimations() {
-  const elements = document.querySelectorAll('.reveal');
-
-  if (!('IntersectionObserver' in window)) {
-    elements.forEach(element => element.classList.add('visible'));
-    return;
+menuButton.addEventListener('click', () => showMenu(!menu.classList.contains('open')));
+menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => showMenu(false)));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.classList.contains('open')) {
+    showMenu(false);
+    menuButton.focus();
   }
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-
-  elements.forEach(element => observer.observe(element));
-}
-
-function initImageFallbacks() {
-  document.querySelectorAll('img').forEach(img => {
-    img.addEventListener('error', () => {
-      const parent = img.parentElement;
-      if (parent) parent.classList.add('missing-image');
-      img.remove();
-    });
-  });
-}
-
-function init() {
-  const today = getTodayISO();
-  ['checkInDate', 'checkOutDate', 'dayUseDate'].forEach(id => {
-    const field = document.getElementById(id);
-    if (field) field.min = today;
-  });
-
-  $('#bookingType').addEventListener('change', toggleBookingFields);
-  $('#bungalow').addEventListener('change', () => {
-    showCalendar($('#bungalow').value);
-    updatePriceSummary();
-  });
-
-  ['checkInDate', 'checkOutDate', 'dayUseDate', 'preferredStartTime', 'guests'].forEach(id => {
-    const field = document.getElementById(id);
-    if (field) field.addEventListener('input', updatePriceSummary);
-  });
-
-  document.querySelectorAll('.calendar-button').forEach(button => {
-    button.addEventListener('click', () => showCalendar(button.dataset.calendar));
-  });
-
-  $('#bookingForm').addEventListener('submit', submitBooking);
-  initMobileNav();
-  initRevealAnimations();
-  initImageFallbacks();
-  toggleBookingFields();
-  updatePriceSummary();
-}
-
-document.addEventListener('DOMContentLoaded', init);
+});

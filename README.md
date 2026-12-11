@@ -1,102 +1,28 @@
-# DhourShweirBungalows Premium Website
+# Dhour Shweir Bungalows
 
-## Live website
+The guest site offers stays at B1, B2, and B3. Guests check a time, submit a request, and follow up on WhatsApp. The owner confirms after receiving Whish payment. Supabase stores bookings and availability.
 
-[https://jalalrahbani.github.io/DhourShweirBungalows/](https://jalalrahbani.github.io/DhourShweirBungalows/)
+## Preview
 
-This is a GitHub Pages-ready static website for DhourShweirBungalows.
+Run `python -m http.server 3000` from the repository folder. Open http://localhost:3000/ for the guest site and http://localhost:3000/admin.html for the owner dashboard. Use HTTPS or localhost for browser-generated booking references.
 
-## Upload these files to your GitHub repository
+## Hosting
 
-Upload the full contents of this folder to the root of your repository:
+Cloudflare Workers serves the site from the personal GitHub repository. Connect the site-launch branch as the production branch and deploy with npx wrangler deploy. The repository uses static assets, so a build command is unnecessary. Only the files allowed in .assetsignore are deployed.
 
-- `index.html`
-- `styles.css`
-- `script.js`
-- `README.md`
-- `GOOGLE_APPS_SCRIPT.gs` as backup/reference
-- `assets/` folder
+To update a cabin photo, replace its matching entrance image in the assets folder, then push the change to site-launch. Workers Builds deploys the updated files without modifying the booking database.
 
-## What is included
+## Connect Supabase
 
-- Premium mountain cabin visual design
-- Animated hero background and soft mist effects
-- Scroll reveal animations
-- Responsive mobile design
-- Local image assets so the website looks good immediately
-- Bungalow pricing cards
-- Day-use and 24-hour booking options
-- Google Calendar availability embeds
-- Booking request form connected to your Apps Script URL
-- Whish full-payment instructions
-- WhatsApp follow-up link
-- Google Sheets structure for Bookings, Expenses, and Monthly P&L
+1. Apply the SQL migration in `supabase/migrations` to a dedicated project.
+2. Set the project API URL and **publishable** API key in `booking-config.js`. Store database credentials and secret keys outside the repository.
+3. In Supabase Auth, set up the owner's verified email and password account. Disable public sign-ups and add the approved email to `booking_private.owners` using the SQL editor. For example, `insert into booking_private.owners (email) values ('owner@example.com');`.
+4. Sign in at `/admin.html`. Submit and confirm a test request. Check that the same bungalow and time becomes unavailable, then cancel the test booking to release its slot.
 
-## Prices on the site
+## Booking rules
 
-### 24-hour stays
-
-- B1: $100 / 24 hours
-- B2: $150 / 24 hours
-- B3: $200 / 24 hours
-
-### Day use, strict 8 hours only
-
-- B1: $70 / 8 hours
-- B2: $110 / 8 hours
-- B3: $150 / 8 hours
-
-Christmas Eve and New Year’s Eve are not included in the standard prices.
-
-## Assets folder
-
-The current `assets/` folder includes starter visual images so the site does not look empty.
-
-You can replace them anytime with your real photos, but keep the same filenames:
-
-- `assets/logo.png`
-- `assets/hero.jpg`
-- `assets/b1.jpg`
-- `assets/b2.jpg`
-- `assets/b3.jpg`
-- `assets/gallery/pines.jpg`
-- `assets/gallery/winter.jpg`
-- `assets/gallery/summer.jpg`
-- `assets/gallery/bbq.jpg`
-
-## Booking system
-
-The booking form submits to this Google Apps Script Web App URL:
-
-`https://script.google.com/macros/s/AKfycbyp7d0qYzx2SfFHKU8y4BWBfPE8m-tqwscnmokJ_nD7OVyC-T5rJACHwbIM2xwsQ5sY/exec`
-
-Bookings are request-only. A booking is final only after manual confirmation and full Whish payment.
-
-## Whish payment
-
-Whish number shown on the website:
-
-`+961 03 868418`
-
-Guests are instructed to send the payment screenshot on WhatsApp after transfer.
-
-## GitHub Pages deployment
-
-1. Create a new public GitHub repository.
-2. Upload all files and the assets folder.
-3. Go to repository Settings → Pages.
-4. Set source to Deploy from a branch.
-5. Choose branch `main` and folder `/root`.
-6. Save and wait a few minutes.
-
-## Monthly P&L
-
-The `GOOGLE_APPS_SCRIPT.gs` file creates these tabs in Google Sheets:
-
-- `Bookings`
-- `Expenses`
-- `Monthly P&L`
-
-To count confirmed revenue in the P&L tab, manually change a booking status in column Q to exactly:
-
-`Confirmed`
+- Times use Asia/Beirut. Overnight periods last 24 hours and day use lasts 8 hours. The guest selects the arrival time.
+- The database applies capacity and pricing rules. Confirmed stays and owner blocks reserve their slot. Pending requests can overlap until one is confirmed.
+- Christmas Eve and New Year's Eve requests go through WhatsApp for a separate quote.
+- Guest details stay in a private database schema. The guest receives a reference after Supabase accepts the request.
+- The site offers WhatsApp when booking is unavailable. Supabase Free can pause after a week of low activity. Supabase paid plans prevent inactivity pausing. [Supabase project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)

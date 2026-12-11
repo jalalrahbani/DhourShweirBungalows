@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Bookings | Dhour Shweir Bungalows</title>
+  <link rel="icon" type="image/png" href="assets/dhour-el-shweir-logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="owner-page">
+  <header class="site-header">
+    <nav class="nav container" aria-label="Owner navigation">
+      <a class="brand" href="index.html"><img class="brand-logo" src="assets/dhour-el-shweir-logo.png" alt="" width="68" height="68" /> <span>Dhour Shweir<br />Bungalows</span></a>
+      <button id="logout" class="button outline" type="button" hidden>Sign out</button>
+    </nav>
+  </header>
+  <main class="container owner-main" id="main">
+    <h1>Bookings</h1>
+    <p id="owner-status" class="form-status" role="status"></p>
+    <form class="owner-card booking-form" id="login">
+      <h2>Owner sign-in</h2>
+      <div class="form-row">
+        <label for="owner-email">Email</label>
+        <input id="owner-email" type="email" autocomplete="username" required />
+      </div>
+      <div class="form-row">
+        <label for="owner-password">Password</label>
+        <input id="owner-password" type="password" autocomplete="current-password" required />
+      </div>
+      <button class="button primary" type="submit">Sign in</button>
+    </form>
+    <div id="workspace" hidden>
+      <div class="owner-toolbar">
+        <div>
+          <h2>Booking requests</h2>
+          <p>Times are shown in Lebanon local time.</p>
+        </div>
+        <button id="refresh" type="button" class="button outline">Refresh</button>
+      </div>
+      <details class="owner-card owner-block">
+        <summary>Block a bungalow</summary>
+        <form class="booking-form" id="block">
+          <div class="form-row">
+            <label for="block-cabin">Bungalow</label>
+            <select id="block-cabin"><option value="b1">B1</option><option value="b2">B2</option><option value="b3">B3</option></select>
+          </div>
+          <div class="form-grid two-cols">
+            <div class="form-row"><label for="block-start">Start</label><input id="block-start" type="datetime-local" required /></div>
+            <div class="form-row"><label for="block-end">End</label><input id="block-end" type="datetime-local" required /></div>
+          </div>
+          <div class="form-row"><label for="block-reason">Reason</label><input id="block-reason" maxlength="800" /></div>
+          <button type="submit" class="button primary">Save block</button>
+        </form>
+      </details>
+      <div class="owner-list" id="bookings"></div>
+      <nav class="owner-toolbar pagination" aria-label="Booking pages">
+        <button type="button" class="button outline" id="previous">Previous</button>
+        <p id="page-label"></p>
+        <button type="button" class="button outline" id="next">Next</button>
+      </nav>
+    </div>
+  </main>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

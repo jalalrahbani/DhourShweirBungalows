@@ -4,93 +4,65 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DhourShweirBungalows | Mountain Cabin Booking</title>
-  <meta name="description" content="Book private mountain bungalows in Dhour El Shweir, Lebanon. Check availability for B1, B2, and B3, choose 24-hour stay or day use, and send a booking request online." />
+  <meta name="description" content="Book private mountain bungalows in Dhour Shweir, Lebanon. Check availability for B1, B2, and B3, choose 24-hour stay or day use, and send a booking request online." />
   <meta property="og:title" content="DhourShweirBungalows" />
-  <meta property="og:description" content="Private mountain bungalows surrounded by pine trees and fresh air in Dhour El Shweir, Lebanon." />
+  <meta property="og:description" content="Private mountain bungalows surrounded by pine trees and fresh air in Dhour Shweir, Lebanon." />
   <meta property="og:image" content="assets/hero.jpg" />
-  <meta name="theme-color" content="#193324" />
+  <meta name="theme-color" content="#173522" />
+  <link rel="icon" type="image/png" href="assets/dhour-el-shweir-logo.png" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 </head>
-<body>
+<body><a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="top">
     <nav class="nav container">
       <a class="brand" href="#home" aria-label="DhourShweirBungalows home">
-        <img src="assets/logo.png" alt="DhourShweirBungalows logo" class="brand-logo" />
-        <span>DhourShweirBungalows</span>
+        <img src="assets/dhour-el-shweir-logo.png" alt="" class="brand-logo" width="68" height="68" />
+        <span>Dhour Shweir<br />Bungalows</span>
       </a>
-      <button class="mobile-menu-button" aria-label="Open menu" aria-expanded="false">
-        <i class="fa-solid fa-bars"></i>
-      </button>
-      <ul class="nav-links">
+      <button class="mobile-menu-button" type="button" aria-label="Open menu" aria-controls="site-links" aria-expanded="false">Menu</button>
+      <ul class="nav-links" id="site-links">
         <li><a href="#bungalows">Bungalows</a></li>
         <li><a href="#gallery">Gallery</a></li>
-        <li><a href="#booking">Book</a></li>
         <li><a href="#amenities">Amenities</a></li>
         <li><a href="#contact">Contact</a></li>
+        <li><a class="nav-book" href="#booking">Check availability</a></li>
       </ul>
     </nav>
   </header>
 
-  <main>
+  <main id="main">
     <section id="home" class="hero">
       <div class="hero-bg"></div>
-      <div class="hero-mist mist-one"></div>
-      <div class="hero-mist mist-two"></div>
       <div class="container hero-layout">
-        <div class="hero-content reveal">
-          <p class="eyebrow">Dhour El Shweir, Lebanon</p>
-          <h1>Wake up between pine trees, fresh air, and mountain silence.</h1>
-          <p class="hero-text">Private wooden bungalows for overnight escapes and strict 8-hour day use. Check the calendars, submit a request, then confirm with full Whish payment.</p>
+        <div class="hero-content">
+          <p class="eyebrow">Dhour Shweir, Lebanon</p>
+          <h1>A quiet stay<br />among the pines.</h1>
+          <p class="hero-text">Three private mountain bungalows for a day away or a night in the hills.</p>
           <div class="hero-actions">
-            <a href="#booking" class="button primary">Start Booking Request</a>
-            <a href="https://www.instagram.com/dhourshweirbungalows/" target="_blank" rel="noopener noreferrer" class="button secondary"><i class="fa-brands fa-instagram"></i> View Instagram</a>
+            <a href="#booking" class="button primary">Find your stay <span aria-hidden="true">↗</span></a>
+            <a href="#bungalows" class="button secondary">Explore the bungalows</a>
           </div>
-        </div>
-
-        <aside class="hero-card reveal delay-1" aria-label="Quick pricing">
-          <div class="hero-card-top">
-            <span>Summer rates</span>
-            <i class="fa-solid fa-mountain-sun"></i>
-          </div>
-          <div class="mini-rate"><span>B1</span><strong>$100</strong><em>/ 24h</em></div>
-          <div class="mini-rate"><span>B2</span><strong>$150</strong><em>/ 24h</em></div>
-          <div class="mini-rate"><span>B3</span><strong>$200</strong><em>/ 24h</em></div>
-          <div class="mini-note">Day use available for strict 8-hour stays.</div>
-        </aside>
-      </div>
-      <div class="scroll-cue" aria-hidden="true"><span></span></div>
-    </section>
-
-    <section class="intro-section">
-      <div class="container intro-grid">
-        <div class="reveal">
-          <p class="section-label">Simple booking system</p>
-          <h2>Beautiful for guests. Easy for you to manage.</h2>
-        </div>
-        <div class="intro-copy reveal delay-1">
-          <p>Guests choose a bungalow, check your live availability calendar, and submit a request. The request is saved in your Google Sheet so you can track bookings and later extract monthly P&amp;L.</p>
-          <p class="holiday-note"><strong>Important:</strong> Christmas Eve and New Year’s Eve are not included in the standard prices and are quoted separately.</p>
         </div>
       </div>
     </section>
+
 
     <section id="bungalows" class="bungalows-section">
       <div class="container">
         <div class="section-heading reveal">
           <p class="section-label">Our bungalows</p>
-          <h2>Choose the stay that fits your group.</h2>
+          <h2>Find your bungalow.</h2>
           <p>All prices are in USD. Overnight stays are priced per 24 hours. Day use is strictly limited to 8 hours.</p>
         </div>
 
         <div class="bungalow-grid">
           <article class="bungalow-card reveal">
             <div class="image-frame">
-              <img src="assets/b1.jpg" alt="B1 Cozy & Intimate bungalow" />
-              <span class="image-badge">Cozy escape</span>
+              <img class="cabin-photo-b1" src="assets/b1-entrance.jpg" alt="The B1 entrance beside its outdoor seating" loading="lazy" />
             </div>
             <div class="card-body">
               <div class="card-topline">
@@ -103,6 +75,7 @@
                 <div><span>Day use, 8 hours</span><strong>$70</strong></div>
               </div>
               <ul class="feature-list">
+                <li><i class="fa-solid fa-hot-tub-person" aria-hidden="true"></i> Private jacuzzi and terrace</li>
                 <li><i class="fa-solid fa-fire"></i> Wood heater in winter with firewood provided</li>
                 <li><i class="fa-solid fa-shower"></i> Private bathroom with shower</li>
                 <li><i class="fa-solid fa-couch"></i> Sofa bed and loft mattresses</li>
@@ -110,14 +83,13 @@
                 <li><i class="fa-solid fa-wifi"></i> Wi-Fi, cable, and smart TV</li>
                 <li><i class="fa-solid fa-bath"></i> Towels supplied</li>
               </ul>
-              <button class="button card-button" onclick="openBooking('b1')">Check Availability & Book</button>
+              <button class="button card-button" data-bungalow="b1">Check availability</button>
             </div>
           </article>
 
           <article class="bungalow-card featured-card reveal delay-1">
             <div class="image-frame">
-              <img src="assets/b2.jpg" alt="B2 Family-friendly Comfort bungalow" />
-              <span class="image-badge">Family comfort</span>
+              <img src="assets/b2-entrance.jpg" alt="The wooden front of B2, with B2 marked beside the door" loading="lazy" />
             </div>
             <div class="card-body">
               <div class="card-topline">
@@ -137,14 +109,13 @@
                 <li><i class="fa-solid fa-fire-burner"></i> Private BBQ area</li>
                 <li><i class="fa-solid fa-wifi"></i> Wi-Fi included</li>
               </ul>
-              <button class="button card-button" onclick="openBooking('b2')">Check Availability & Book</button>
+              <button class="button card-button" data-bungalow="b2">Check availability</button>
             </div>
           </article>
 
           <article class="bungalow-card reveal delay-2">
             <div class="image-frame">
-              <img src="assets/b3.jpg" alt="B3 Spacious Luxury bungalow with private swimming pool, lounging area, and BBQ area" />
-              <span class="image-badge">Private pool & BBQ</span>
+              <img src="assets/b3-entrance.jpg" alt="The B3 number and handle beside its wooden door" loading="lazy" />
             </div>
             <div class="card-body">
               <div class="card-topline">
@@ -165,7 +136,7 @@
                 <li><i class="fa-solid fa-wifi"></i> Wi-Fi, cable, and smart TV</li>
                 <li><i class="fa-solid fa-bath"></i> Towels supplied</li>
               </ul>
-              <button class="button card-button" onclick="openBooking('b3')">Check Availability & Book</button>
+              <button class="button card-button" data-bungalow="b3">Check availability</button>
             </div>
           </article>
         </div>
@@ -176,16 +147,15 @@
       <div class="container">
         <div class="gallery-heading reveal">
           <div>
-            <p class="section-label">Atmosphere</p>
-            <h2>Mountain days, cozy nights, and summer pool moments.</h2>
+            <h2>Inside the bungalows.</h2>
           </div>
-          <a href="https://www.instagram.com/dhourshweirbungalows/" target="_blank" rel="noopener noreferrer" class="button outline"><i class="fa-brands fa-instagram"></i> More on Instagram</a>
+          <a href="https://www.instagram.com/dhourshweirbungalows/" target="_blank" rel="noopener noreferrer" class="button outline">More on Instagram <span aria-hidden="true">↗</span></a>
         </div>
         <div class="gallery-grid">
-          <figure class="gallery-item large reveal"><img src="assets/gallery/pines.jpg" alt="Pine trees around DhourShweirBungalows" /><figcaption>Pine forest setting</figcaption></figure>
-          <figure class="gallery-item reveal delay-1"><img src="assets/gallery/winter.jpg" alt="Winter cabin atmosphere" /><figcaption>Winter wood-heater stays with firewood provided</figcaption></figure>
-          <figure class="gallery-item reveal delay-2"><img src="assets/gallery/summer.jpg" alt="Summer pool and outdoor setting" /><figcaption>Summer pool days</figcaption></figure>
-          <figure class="gallery-item wide reveal"><img src="assets/gallery/bbq.jpg" alt="Outdoor BBQ experience" /><figcaption>Outdoor gatherings</figcaption></figure>
+          <figure class="gallery-item large gallery-timber"><img src="assets/gallery/winter.jpg" alt="Honey-colored wood walls and a ladder to the sleeping loft" loading="lazy" /><figcaption>The timber interiors</figcaption></figure>
+          <figure class="gallery-item"><img src="assets/gallery/pines.jpg" alt="A path winding past trees on the hillside" loading="lazy" /><figcaption>The hillside</figcaption></figure>
+          <figure class="gallery-item"><img src="assets/gallery/summer.jpg" alt="Outdoor seating beside a stone wall" loading="lazy" /><figcaption>Outdoor seating</figcaption></figure>
+          <figure class="gallery-item wide"><img src="assets/gallery/bbq.jpg" alt="The hillside bungalows lit up at night" loading="lazy" /><figcaption>After dark</figcaption></figure>
         </div>
       </div>
     </section>
@@ -193,9 +163,8 @@
     <section id="booking" class="booking-section">
       <div class="container booking-layout">
         <div class="booking-panel reveal">
-          <p class="section-label">Booking request</p>
-          <h2>Send your request.</h2>
-          <p>At least one contact method is required: WhatsApp phone or email. Your request will be saved and reviewed manually.</p>
+          <h2>Request a stay.</h2>
+          <p>Pick a bungalow and arrival time. Dates and times are in Lebanon local time.</p>
 
           <form id="bookingForm" class="booking-form">
             <div class="form-row">
@@ -215,29 +184,6 @@
               </select>
             </div>
 
-            <div class="form-grid two-cols">
-              <div class="form-row">
-                <label for="guestName">Full name *</label>
-                <input id="guestName" name="guestName" type="text" required placeholder="Your full name" />
-              </div>
-              <div class="form-row">
-                <label for="guests">Number of guests *</label>
-                <input id="guests" name="guests" type="number" min="1" max="6" value="2" required />
-              </div>
-            </div>
-
-            <div class="form-grid two-cols">
-              <div class="form-row">
-                <label for="phone">WhatsApp phone</label>
-                <input id="phone" name="phone" type="tel" placeholder="Example: +961 03 868418" />
-              </div>
-              <div class="form-row">
-                <label for="email">Email</label>
-                <input id="email" name="email" type="email" placeholder="name@example.com" />
-              </div>
-            </div>
-            <p class="small-help">Please enter at least one: WhatsApp phone or email.</p>
-
             <div id="overnightFields" class="date-fields">
               <div class="form-grid two-cols">
                 <div class="form-row">
@@ -248,6 +194,11 @@
                   <label for="checkOutDate">Check-out date *</label>
                   <input id="checkOutDate" name="checkOutDate" type="date" />
                 </div>
+              </div>
+              <div class="form-row arrival-row">
+                <label for="overnightArrival">Preferred check-in time *</label>
+                <input id="overnightArrival" name="overnightArrival" type="time" value="14:00" />
+                <p class="small-help">Each overnight period lasts 24 hours from arrival.</p>
               </div>
             </div>
 
@@ -262,12 +213,35 @@
                   <input id="preferredStartTime" name="preferredStartTime" type="time" />
                 </div>
               </div>
-              <p class="small-help">Day use is strictly 8 hours only. Exact arrival and exit time will be confirmed with you.</p>
+              <p class="small-help">Day use lasts 8 hours from your selected arrival.</p>
             </div>
+
+            <div class="form-grid two-cols">
+              <div class="form-row">
+                <label for="guestName">Full name *</label>
+                <input id="guestName" name="guestName" type="text" required minlength="2" maxlength="100" autocomplete="name" />
+              </div>
+              <div class="form-row">
+                <label for="guests">Number of guests *</label>
+                <input id="guests" name="guests" type="number" min="1" max="6" value="2" required />
+              </div>
+            </div>
+
+            <div class="form-grid two-cols">
+              <div class="form-row">
+                <label for="phone">WhatsApp phone</label>
+                <input id="phone" name="phone" type="tel" maxlength="24" autocomplete="tel" placeholder="+961 …" />
+              </div>
+              <div class="form-row">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" />
+              </div>
+            </div>
+            <p class="small-help">Please enter at least one: WhatsApp phone or email.</p>
 
             <div class="form-row">
               <label for="notes">Notes</label>
-              <textarea id="notes" name="notes" rows="4" placeholder="Arrival preference, special occasion, questions, etc."></textarea>
+              <textarea id="notes" name="notes" rows="3" maxlength="800" placeholder="Arrival preference, special occasion, questions, etc."></textarea>
             </div>
 
             <div class="price-summary" id="priceSummary">
@@ -278,37 +252,24 @@
               <p id="summaryText">B1 – Cozy & Intimate, 24-hour stay, 1 period.</p>
             </div>
 
-            <div class="payment-note">
-              <h3><i class="fa-solid fa-money-bill-transfer"></i> Payment by Whish</h3>
-              <p>Bookings are confirmed only after the full amount is transferred by Whish to <strong>+961 03 868418</strong>.</p>
-              <p>Please send a screenshot of the transfer on WhatsApp after payment.</p>
+            <div class="booking-actions">
+              <button type="button" id="checkAvailability" class="button outline">Check availability</button>
+              <button type="submit" class="button primary submit-button">Send booking request</button>
             </div>
-
-            <button type="submit" class="button primary submit-button">Submit Booking Request</button>
             <p id="formStatus" class="form-status" role="status"></p>
           </form>
         </div>
 
-        <aside class="availability-panel reveal delay-1">
-          <p class="section-label">Availability calendars</p>
-          <h2>Check before requesting.</h2>
-          <p>Use the buttons below to view each bungalow’s calendar. The booking request still requires manual confirmation.</p>
-          <div class="calendar-buttons">
-            <button class="calendar-button active" data-calendar="b1">B1</button>
-            <button class="calendar-button" data-calendar="b2">B2</button>
-            <button class="calendar-button" data-calendar="b3">B3</button>
-          </div>
-          <div class="calendar-wrap">
-            <div id="b1-calendar" class="google-calendar active">
-              <iframe title="B1 availability calendar" src="https://calendar.google.com/calendar/embed?src=563d09112927d9b6229b1419a474148508bd893e3d1daa55aee2212689329124%40group.calendar.google.com&ctz=Asia%2FBeirut&mode=MONTH&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&showTz=0" frameborder="0" scrolling="no"></iframe>
-            </div>
-            <div id="b2-calendar" class="google-calendar">
-              <iframe title="B2 availability calendar" src="https://calendar.google.com/calendar/embed?src=3f18889928c836068b501c3f9eb5a323c330e115ac5c159d714093e632fd8f91%40group.calendar.google.com&ctz=Asia%2FBeirut&mode=MONTH&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&showTz=0" frameborder="0" scrolling="no"></iframe>
-            </div>
-            <div id="b3-calendar" class="google-calendar">
-              <iframe title="B3 availability calendar" src="https://calendar.google.com/calendar/embed?src=b5f983597b1e3de014ed836b61d8cd23435c907634d3f2d6a210efe12669422a%40group.calendar.google.com&ctz=Asia%2FBeirut&mode=MONTH&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&showTz=0" frameborder="0" scrolling="no"></iframe>
-            </div>
-          </div>
+        <aside class="availability-panel" aria-labelledby="booking-guide">
+          <h3 id="booking-guide">Before you book</h3>
+          <p>Availability reflects confirmed stays and owner blocks. Your dates are secured when we confirm your booking.</p>
+          <ol class="booking-steps">
+            <li><strong>Send your request.</strong> Save the reference number shown after submitting.</li>
+            <li><strong>Wait for us to confirm availability.</strong> Use WhatsApp to follow up with your reference.</li>
+            <li><strong>Pay by Whish once we verify your dates.</strong> The Whish number is +961 03 868418. Send the transfer receipt on WhatsApp.</li>
+          </ol>
+          <p>Christmas Eve and New Year’s Eve are quoted separately.</p>
+          <a href="https://wa.me/9613868418" class="button outline" target="_blank" rel="noopener noreferrer">Chat on WhatsApp <span aria-hidden="true">↗</span></a>
         </aside>
       </div>
     </section>
@@ -338,6 +299,7 @@
             <li>No stovetop and no cooking utensils are provided.</li>
             <li>Towels are supplied.</li>
             <li>Firewood is provided for free in winter.</li>
+            <li>B1 includes its own jacuzzi and private terrace.</li>
             <li>B2 includes its own private terrace and BBQ area.</li>
             <li>B3 includes its own private swimming pool, lounging area, and BBQ area.</li>
           </ul>
@@ -364,11 +326,14 @@
 
   <footer class="site-footer">
     <div class="container footer-content">
-      <p>&copy; 2026 DhourShweirBungalows. All rights reserved.</p>
-      <p>Dhour El Shweir, Mount Lebanon, Lebanon</p>
+      <a class="brand footer-brand" href="#home">
+        <img src="assets/dhour-el-shweir-logo.png" alt="" class="brand-logo" width="68" height="68" loading="lazy" />
+        <span>Dhour Shweir<br />Bungalows</span>
+      </a>
+      <p>Dhour Shweir, Mount Lebanon, Lebanon</p>
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>
