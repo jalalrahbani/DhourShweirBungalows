@@ -8,9 +8,9 @@ Run `python -m http.server 3000` from the repository folder. Open http://localho
 
 ## Hosting
 
-Cloudflare Workers serves the site from the personal GitHub repository. Connect the site-launch branch as the production branch and deploy with npx wrangler deploy. The repository uses static assets, so a build command is unnecessary. Only the files allowed in .assetsignore are deployed.
+Cloudflare Workers serves the site from the personal GitHub repository. Connect the main branch as the production branch and deploy with npx wrangler deploy. The repository uses static assets, so a build command is unnecessary. Only the files allowed in .assetsignore are deployed.
 
-To update a cabin photo, replace its matching entrance image in the assets folder, then push the change to site-launch. Workers Builds deploys the updated files without modifying the booking database.
+To update a cabin photo, replace its matching entrance image in the assets folder, then push the change to main. Workers Builds deploys the updated files without modifying the booking database.
 
 ## Connect Supabase
 
