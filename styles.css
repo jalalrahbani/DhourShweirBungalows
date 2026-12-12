@@ -141,6 +141,46 @@ textarea { resize: vertical; }
 .owner-main h2 { font-size: clamp(2rem, 5vw, 3.4rem); }
 .owner-main .form-status { margin-bottom: 15px; }
 #login { max-width: 420px; }
+.owner-section-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 18px; font-weight: 700; }
+.owner-section-links a { padding-block: 7px; text-underline-offset: 4px; }
+.owner-calendar, .owner-analytics, #booking-requests { scroll-margin-top: 100px; }
+.owner-calendar, .owner-analytics { margin-bottom: 20px; }
+.owner-muted { color: var(--muted); font-size: .85rem; }
+.calendar-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-block: 16px 10px; }
+.calendar-month-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.calendar-month-controls h3 { min-width: 9ch; text-align: center; font-size: 1rem; }
+.calendar-month-controls button { padding-inline: 12px; }
+.calendar-filter { min-width: 145px; }
+.calendar-legend, .calendar-day-detail ul, .analytics-occupancy { list-style: none; padding: 0; }
+.calendar-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.calendar-weekdays, .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.calendar-weekdays { text-align: center; font-weight: 600; font-size: .75rem; color: var(--muted); margin-bottom: 5px; }
+.calendar-day {
+  min-width: 0; min-height: 84px; display: flex; flex-direction: column; gap: 3px;
+  padding: 5px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--white); color: var(--deep); text-align: left; cursor: pointer;
+}
+.calendar-day:hover, .calendar-day[aria-pressed="true"] { border-color: var(--forest); background: var(--paper); }
+.calendar-day[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--forest); }
+.calendar-day:focus-visible { outline-offset: 0; }
+.calendar-day-number { font-size: .8rem; font-weight: 700; }
+.calendar-day[aria-current="date"] .calendar-day-number { text-decoration: underline; text-underline-offset: 3px; }
+.calendar-chip { display: inline-block; width: fit-content; max-width: 100%; overflow: hidden; padding: 1px 5px; border-radius: 4px; font-size: .72rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.calendar-chip.confirmed { color: var(--forest); background: var(--moss); }
+.calendar-chip.pending { color: #624315; background: #f7e7cc; }
+.calendar-chip.blocked { color: #41352d; background: #e9ddd5; }
+.calendar-more { font-size: .68rem; color: var(--muted); }
+.calendar-day-detail { margin-top: 14px; }
+.calendar-day-detail h3, .owner-analytics h3 { margin-bottom: 8px; font-size: 1rem; }
+.calendar-detail-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; padding-block: 7px; border-bottom: 1px solid var(--line); font-size: .86rem; overflow-wrap: anywhere; }
+.analytics-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; }
+.analytics-totals > div { padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.analytics-totals dt { font-size: .82rem; }
+.analytics-totals dd { margin: 3px 0 0; font-size: 1.35rem; font-weight: 700; }
+.owner-analytics h3 { margin-top: 14px; }
+.analytics-occupancy { display: grid; gap: 6px; margin-bottom: 8px; }
+.occupancy-row { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
+.occupancy-row progress { width: min(220px, 38%); accent-color: var(--forest); }
 .owner-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .owner-list { display: grid; gap: 12px; margin-block: 12px; }
 .owner-block { margin-bottom: 18px; }
@@ -170,6 +210,9 @@ textarea { resize: vertical; }
 }
 @media (max-width: 640px) {
   .container { width: calc(100% - 32px); }
+  .calendar-day { min-height: 63px; padding: 3px; }
+  .calendar-chip-state { display: none; }
+  .calendar-chip { padding-inline: 3px; }
   .hero { min-height: min(575px, 78svh); }
   .hero-bg { background-image: linear-gradient(0deg, #173522ec, #17352290 65%, #17352230), url('assets/hero.jpg'); background-position: 61% 50%; }
   .hero h1 { font-size: clamp(2.85rem, 10.8vw, 3.75rem); }

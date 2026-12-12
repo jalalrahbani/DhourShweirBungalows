@@ -1,4 +1,5 @@
 import { api, localTime, money, reference, rpc } from './booking-api.js';
+import { changeOverviewMonth, refreshOverview, resetOverview } from './admin-overview.js';
 
 const field = (id) => document.getElementById(id);
 const login = field('login');
@@ -30,6 +31,7 @@ function signOut(message = '') {
   offset = 0;
   hasNext = false;
   list.replaceChildren();
+  resetOverview();
   login.hidden = false;
   logout.hidden = true;
   workspace.hidden = true;
@@ -64,7 +66,7 @@ function renderBooking(booking) {
       if (busy || !window.confirm(prompt)) return;
       run('Saving…', async () => {
         await rpc('owner_action', { booking_id: booking.id, action: event }, token);
-        await refresh();
+        await refreshWorkspace();
         say('Booking updated.', 'success');
       });
     });
@@ -90,6 +92,11 @@ async function refresh() {
   bookings.forEach(renderBooking);
   hasNext = bookings.length === pageSize;
   field('page-label').textContent = 'Page ' + (offset / pageSize + 1);
+}
+
+async function refreshWorkspace() {
+  await refresh();
+  await refreshOverview(token);
 }
 
 async function run(message, operation) {
@@ -121,7 +128,7 @@ login.addEventListener('submit', event => {
     field('owner-password').value = '';
     try {
       token = session.access_token;
-      await refresh();
+      await refreshWorkspace();
     } catch (error) {
       signOut();
       throw error;
@@ -153,15 +160,24 @@ field('block').addEventListener('submit', event => {
       reason: field('block-reason').value.trim()
     }, token);
     event.target.reset();
-    await refresh();
+    await refreshWorkspace();
     say('The bungalow is blocked for that time.', 'success');
   });
 });
 
 field('refresh').addEventListener('click', () => run('Refreshing…', async () => {
-  await refresh();
+  await refreshWorkspace();
   say('');
 }));
+
+for (const [id, direction] of [['calendar-prev', -1], ['calendar-next', 1], ['calendar-today', 0]]) {
+  field(id).addEventListener('click', () => run('Loading month…', async () => {
+    changeOverviewMonth(direction);
+    await refreshOverview(token);
+    say('');
+  }));
+}
+
 for (const [id, direction] of [['previous', -1], ['next', 1]]) {
   field(id).addEventListener('click', () => run('Loading…', async () => {
     const priorOffset = offset;
