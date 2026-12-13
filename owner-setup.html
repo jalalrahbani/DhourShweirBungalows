@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Set up owner access | Dhour Shweir Bungalows</title>
+  <link rel="icon" type="image/png" href="assets/dhour-el-shweir-logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="owner-page">
+  <header class="site-header">
+    <nav class="nav container" aria-label="Owner navigation">
+      <a class="brand" href="index.html"><img class="brand-logo" src="assets/dhour-el-shweir-logo.png" alt="" width="68" height="68" /> <span>Dhour Shweir<br />Bungalows</span></a>
+    </nav>
+  </header>
+  <main class="container owner-main" id="main">
+    <h1>Set up owner access</h1>
+    <p id="setup-status" class="form-status" role="status">Open the setup link from your invitation email.</p>
+    <form class="owner-card booking-form" id="owner-setup" hidden>
+      <div class="form-row">
+        <label for="setup-password">New password</label>
+        <input id="setup-password" type="password" autocomplete="new-password" minlength="12" required />
+        <small>Use at least 12 characters.</small>
+      </div>
+      <div class="form-row">
+        <label for="setup-confirm">Confirm password</label>
+        <input id="setup-confirm" type="password" autocomplete="new-password" required />
+      </div>
+      <button class="button primary" type="submit">Set password</button>
+    </form>
+    <p><a href="admin">Go to owner sign-in</a></p>
+  </main>
+  <script type="module" src="owner-setup.js"></script>
+</body>
+</html>

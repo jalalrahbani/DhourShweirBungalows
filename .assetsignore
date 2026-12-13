@@ -7,5 +7,7 @@
 !/booking-config.js
 !/admin.js
 !/admin-overview.js
+!/owner-setup.html
+!/owner-setup.js
 !/assets/
 !/assets/**

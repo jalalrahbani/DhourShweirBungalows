@@ -16,7 +16,7 @@ export class BookingError extends Error {
   }
 }
 
-export async function api(path, body, accessToken) {
+export async function api(path, body, accessToken, method = 'POST') {
   const { url, publishableKey } = configuration;
   if (!url || !publishableKey) {
     throw new BookingError('Online booking is temporarily unavailable. Please contact us on WhatsApp.', 503);
@@ -25,7 +25,7 @@ export async function api(path, body, accessToken) {
   let response;
   try {
     response = await fetch(new URL(path, url), {
-      method: 'POST',
+      method,
       headers: {
         apikey: publishableKey,
         'Content-Type': 'application/json',
