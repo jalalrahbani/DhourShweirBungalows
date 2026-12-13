@@ -69,9 +69,18 @@ h1, h2 { font: 600 clamp(2.75rem, 5vw, 4.65rem)/1.06 var(--serif); letter-spacin
 .section-heading, .gallery-heading { margin-bottom: 28px; }
 .section-heading p:last-child, .gallery-heading p:last-child { color: var(--muted); margin-top: 12px; }
 .bungalow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.bungalow-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--white); }
+.bungalow-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--white); cursor: pointer; }
+.bungalow-card:hover, .bungalow-card:focus-within { border-color: var(--forest-light); }
 .image-frame { position: relative; overflow: hidden; background: var(--forest); }
 .image-frame img { aspect-ratio: 4 / 3; object-fit: cover; }
+.gallery-opener { display: block; width: 100%; padding: 0; border: 0; cursor: pointer; }
+.gallery-opener:focus-visible { outline-offset: -4px; }
+.photo-label {
+  position: absolute; inset: auto 12px 12px auto; display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 8px; background: var(--paper); color: var(--forest);
+  font-size: .8rem; font-weight: 700;
+}
+.bungalow-card:hover .photo-label, .gallery-opener:focus-visible .photo-label { background: var(--moss); }
 .cabin-photo-b1 { object-position: center top; transform: scale(1.06); transform-origin: center top; }
 .card-body { flex: 1; display: flex; flex-direction: column; gap: 13px; padding: 20px; }
 .card-topline { display: grid; gap: 5px; }
@@ -100,6 +109,19 @@ h1, h2 { font: 600 clamp(2.75rem, 5vw, 4.65rem)/1.06 var(--serif); letter-spacin
 .gallery-item figcaption { position: absolute; inset: auto 0 0; color: var(--white); padding: 28px 12px 10px; background: linear-gradient(transparent, #111a13e0); font-size: .82rem; }
 .gallery-timber { border-bottom: 4px solid var(--timber); }
 .gallery-timber img { object-position: 46% center; }
+
+.bungalow-gallery {
+  width: min(900px, calc(100% - 24px)); max-width: none; max-height: calc(100% - 24px);
+  padding: 0; border: 1px solid var(--sand); border-radius: 14px; background: var(--paper); color: var(--deep);
+}
+.bungalow-gallery::backdrop { background: rgb(14 26 18 / 79%); }
+body:has(.bungalow-gallery[open]) { overflow: hidden; }
+.bungalow-gallery-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px clamp(12px, 3vw, 24px); }
+.bungalow-gallery-header h2 { font-size: clamp(1.4rem, 4vw, 2.1rem); line-height: 1.15; }
+.gallery-close, .bungalow-gallery-nav .button { min-width: 46px; padding: 0 12px; font-size: 1.5rem; }
+.bungalow-gallery-photo img { height: min(60dvh, 560px); object-fit: contain; background: var(--forest); }
+.bungalow-gallery-photo figcaption { padding: 10px clamp(12px, 3vw, 24px); color: var(--muted); font-size: .88rem; }
+.bungalow-gallery-nav { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 0 12px 12px; color: var(--forest); }
 
 .booking-layout, .amenities-grid, .contact-grid { display: grid; gap: clamp(20px, 5vw, 60px); grid-template-columns: 1.3fr .7fr; align-items: start; }
 .booking-panel, .availability-panel, .owner-card, .not-included { padding: clamp(18px, 4vw, 34px); background: var(--white); border: 1px solid var(--line); border-radius: 12px; }

@@ -60,10 +60,11 @@
         </div>
 
         <div class="bungalow-grid">
-          <article class="bungalow-card reveal">
-            <div class="image-frame">
+          <article class="bungalow-card reveal" data-gallery="b1">
+            <button class="image-frame gallery-opener" type="button" aria-label="View photos of B1" aria-haspopup="dialog" aria-controls="bungalow-gallery">
               <img class="cabin-photo-b1" src="assets/b1-entrance.jpg" alt="The B1 entrance beside its outdoor seating" loading="lazy" />
-            </div>
+              <span class="photo-label"><i class="fa-regular fa-images" aria-hidden="true"></i> View photos</span>
+            </button>
             <div class="card-body">
               <div class="card-topline">
                 <h3>B1 – Cozy & Intimate</h3>
@@ -82,10 +83,11 @@
             </div>
           </article>
 
-          <article class="bungalow-card featured-card reveal delay-1">
-            <div class="image-frame">
+          <article class="bungalow-card featured-card reveal delay-1" data-gallery="b2">
+            <button class="image-frame gallery-opener" type="button" aria-label="View photos of B2" aria-haspopup="dialog" aria-controls="bungalow-gallery">
               <img src="assets/b2-entrance.jpg" alt="The wooden front of B2, with B2 marked beside the door" loading="lazy" />
-            </div>
+              <span class="photo-label"><i class="fa-regular fa-images" aria-hidden="true"></i> View photos</span>
+            </button>
             <div class="card-body">
               <div class="card-topline">
                 <h3>B2 – Family-friendly Comfort</h3>
@@ -104,10 +106,11 @@
             </div>
           </article>
 
-          <article class="bungalow-card reveal delay-2">
-            <div class="image-frame">
+          <article class="bungalow-card reveal delay-2" data-gallery="b3">
+            <button class="image-frame gallery-opener" type="button" aria-label="View photos of B3" aria-haspopup="dialog" aria-controls="bungalow-gallery">
               <img src="assets/b3-entrance.jpg" alt="The B3 number and handle beside its wooden door" loading="lazy" />
-            </div>
+              <span class="photo-label"><i class="fa-regular fa-images" aria-hidden="true"></i> View photos</span>
+            </button>
             <div class="card-body">
               <div class="card-topline">
                 <h3>B3 – Spacious Luxury</h3>
@@ -316,6 +319,27 @@
     </div>
   </footer>
 
+  <dialog class="bungalow-gallery" id="bungalow-gallery" aria-labelledby="bungalow-gallery-title">
+    <div class="bungalow-gallery-content">
+      <header class="bungalow-gallery-header">
+        <h2 id="bungalow-gallery-title"></h2>
+        <form method="dialog">
+          <button class="button outline gallery-close" type="submit" aria-label="Close photos" autofocus><span aria-hidden="true">×</span></button>
+        </form>
+      </header>
+      <figure class="bungalow-gallery-photo">
+        <img id="bungalow-gallery-image" alt="" />
+        <figcaption id="bungalow-gallery-caption" aria-live="polite"></figcaption>
+      </figure>
+      <nav class="bungalow-gallery-nav" id="bungalow-gallery-nav" aria-label="Bungalow photos" hidden>
+        <button class="button outline" id="bungalow-gallery-prev" type="button" aria-label="Previous photo">‹</button>
+        <span id="bungalow-gallery-count"></span>
+        <button class="button outline" id="bungalow-gallery-next" type="button" aria-label="Next photo">›</button>
+      </nav>
+    </div>
+  </dialog>
+
   <script type="module" src="script.js"></script>
+  <script type="module" src="bungalow-gallery.js"></script>
 </body>
 </html>
