@@ -56,7 +56,7 @@
         <div class="section-heading reveal">
           <p class="section-label">Our bungalows</p>
           <h2>Find your bungalow.</h2>
-          <p>All prices are in USD. Overnight stays are priced per 24 hours. Day use is strictly limited to 8 hours.</p>
+          <p>All prices are in USD. Overnight stays are priced per 24 hours. Day use is strictly limited to 8 hours. Extra guests are $25 each year-round, subject to approval.</p>
         </div>
 
         <div class="bungalow-grid">
@@ -68,7 +68,7 @@
             <div class="card-body">
               <div class="card-topline">
                 <h3>B1 – Cozy & Intimate</h3>
-                <span class="capacity"><i class="fa-solid fa-user-group"></i> 1–2 guests</span>
+                <span class="capacity"><i class="fa-solid fa-user-group"></i> 2 guests included</span>
               </div>
               <p class="card-highlight">Private jacuzzi and terrace</p>
               <div class="pricing-box">
@@ -91,7 +91,7 @@
             <div class="card-body">
               <div class="card-topline">
                 <h3>B2 – Family-friendly Comfort</h3>
-                <span class="capacity"><i class="fa-solid fa-users"></i> 2–4 guests</span>
+                <span class="capacity"><i class="fa-solid fa-users"></i> 4 guests included</span>
               </div>
               <p class="card-highlight">Private terrace with loungers and BBQ area</p>
               <div class="pricing-box">
@@ -114,7 +114,7 @@
             <div class="card-body">
               <div class="card-topline">
                 <h3>B3 – Spacious Luxury</h3>
-                <span class="capacity"><i class="fa-solid fa-people-group"></i> 4–6 guests</span>
+                <span class="capacity"><i class="fa-solid fa-people-group"></i> 4 guests included</span>
               </div>
               <p class="card-highlight">Private swimming pool, lounging area, and BBQ area</p>
               <div class="pricing-box">
@@ -212,7 +212,9 @@
               </div>
               <div class="form-row">
                 <label for="guests">Number of guests *</label>
-                <input id="guests" name="guests" type="number" min="1" max="6" value="2" required />
+                <input id="guests" name="guests" type="number" min="1" value="2" required aria-describedby="guestPolicy" />
+                <p class="small-help" id="guestPolicy">B1 includes up to 2 guests. Each extra guest is $25, subject to approval.</p>
+                <a id="largePartyLink" class="hidden" href="https://wa.me/9613868418" target="_blank" rel="noopener noreferrer">Ask about your group on WhatsApp</a>
               </div>
             </div>
 
@@ -339,7 +341,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="script.js"></script>
+  <script type="module" src="script.js?v=extra-guests-1"></script>
   <script type="module" src="bungalow-gallery.js"></script>
 </body>
 </html>

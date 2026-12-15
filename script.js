@@ -1,4 +1,4 @@
-import { cabins, localTime, money, reference, rpc, whatsapp, zone } from './booking-api.js';
+import { cabins, extraGuestCount, extraGuestFee, localTime, money, reference, rpc, whatsapp, zone } from './booking-api.js?v=extra-guests-1';
 
 const field = (id) => document.getElementById(id);
 const form = field('bookingForm');
@@ -42,13 +42,33 @@ function updateSummary() {
       input.disabled = !active;
     });
   }
-  field('guests').max = cabin.capacity;
-  if (Number(field('guests').value) > cabin.capacity) field('guests').value = cabin.capacity;
+  const guests = Number(field('guests').value);
+  const extras = extraGuestCount(cabin, guests);
+  const aboveOnlineCapacity = guests > cabin.capacity;
+  field('guestPolicy').textContent = cabin.name.split(' – ')[0] + ' includes up to ' + cabin.includedGuests +
+    ' guests. Each extra guest is ' + money(extraGuestFee) + ', subject to approval.';
+  field('largePartyLink').classList.toggle('hidden', !aboveOnlineCapacity);
+  field('largePartyLink').href = partyLink(stay, guests);
+  if (aboveOnlineCapacity) field('guestPolicy').textContent += ' Please ask us before booking this group.';
   const days = (Date.parse(stay.end_date) - Date.parse(stay.start_date)) / 86400000;
   const count = dayUse ? 1 : Math.max(1, Number.isFinite(days) ? days : 1);
-  field('estimatedTotal').textContent = money(cabin[stay.booking_kind] * count);
+  field('estimatedTotal').textContent = money(cabin[stay.booking_kind] * count + extraGuestFee * extras);
   field('summaryText').textContent = cabin.name + ' · ' +
-    (dayUse ? '8-hour day use' : count + (count === 1 ? ' × 24-hour stay' : ' × 24-hour periods'));
+    (dayUse ? '8-hour day use' : count + (count === 1 ? ' × 24-hour stay' : ' × 24-hour periods')) +
+    (extras ? ' · ' + extras + (extras === 1 ? ' extra guest' : ' extra guests') + ' × ' + money(extraGuestFee) : '');
+}
+
+function partyLink(stay, guests) {
+  const dates = stay.start_date ? ' on ' + stay.start_date + (stay.end_date ? ' to ' + stay.end_date : '') : '';
+  return whatsapp + '?text=' + encodeURIComponent('Hello, can you accommodate ' + guests +
+    ' guests at ' + cabins[stay.cabin_id].name + dates + '?');
+}
+
+function checkParty(stay, guests) {
+  if (!Number.isSafeInteger(guests) || guests < 1) throw new Error('Enter a valid number of guests.');
+  if (guests <= cabins[stay.cabin_id].capacity) return true;
+  showStatus('Please confirm your group size with us on WhatsApp before booking.', 'error', partyLink(stay, guests));
+  return false;
 }
 
 function requireDates(stay) {
@@ -66,7 +86,7 @@ async function withBookingStatus(message, operation) {
   try {
     await operation();
   } catch (error) {
-    showStatus(error.message, 'error', error.status >= 500 ? whatsapp : null);
+    showStatus(error.message, 'error', error.status >= 500 || /WhatsApp/i.test(error.message) ? whatsapp : null);
   } finally {
     check.disabled = submit.disabled = false;
   }
@@ -75,9 +95,11 @@ async function withBookingStatus(message, operation) {
 check.addEventListener('click', () => {
   withBookingStatus('Checking your selected time…', async () => {
     const stay = stayFields();
+    const party_size = Number(field('guests').value);
+    if (!checkParty(stay, party_size)) return;
     requireDates(stay);
-    const [quote] = await rpc('quote', stay);
-    if (JSON.stringify(stay) !== JSON.stringify(stayFields())) {
+    const [quote] = await rpc('quote_for_party', { ...stay, party_size });
+    if (JSON.stringify(stay) !== JSON.stringify(stayFields()) || party_size !== Number(field('guests').value)) {
       showStatus('Your selection changed. Check your new dates.');
       return;
     }
@@ -94,13 +116,15 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   withBookingStatus('Saving your request…', async () => {
     const stay = stayFields();
+    const guests = Number(field('guests').value);
+    if (!checkParty(stay, guests)) return;
     requireDates(stay);
     const body = {
       ...stay,
       name: field('guestName').value.trim(),
       contact_email: field('email').value.trim(),
       contact_phone: field('phone').value.trim(),
-      party_size: Number(field('guests').value),
+      party_size: guests,
       guest_notes: field('notes').value.trim()
     };
     if (!body.contact_email && !body.contact_phone) throw new Error('Enter a WhatsApp number or email.');

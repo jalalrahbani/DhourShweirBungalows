@@ -3,11 +3,17 @@ import { configuration } from './booking-config.js';
 export const zone = 'Asia/Beirut';
 export const whatsapp = 'https://wa.me/9613868418';
 
+export const extraGuestFee = 25;
+
 export const cabins = {
-  b1: { name: 'B1 – Cozy & Intimate', overnight: 100, 'day-use': 70, capacity: 2 },
-  b2: { name: 'B2 – Family-friendly Comfort', overnight: 150, 'day-use': 110, capacity: 4 },
-  b3: { name: 'B3 – Spacious Luxury', overnight: 200, 'day-use': 150, capacity: 6 }
+  b1: { name: 'B1 – Cozy & Intimate', overnight: 100, 'day-use': 70, includedGuests: 2, capacity: 2 },
+  b2: { name: 'B2 – Family-friendly Comfort', overnight: 150, 'day-use': 110, includedGuests: 4, capacity: 4 },
+  b3: { name: 'B3 – Spacious Luxury', overnight: 200, 'day-use': 150, includedGuests: 4, capacity: 6 }
 };
+
+export function extraGuestCount(cabin, guests) {
+  return Number.isSafeInteger(guests) && guests > 0 ? Math.max(0, guests - cabin.includedGuests) : 0;
+}
 
 export class BookingError extends Error {
   constructor(message, status) {

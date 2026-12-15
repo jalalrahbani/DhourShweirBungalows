@@ -22,6 +22,7 @@ To update a cabin photo, replace its matching entrance image in the assets folde
 ## Booking rules
 
 - Times use Asia/Beirut. Overnight periods last 24 hours and day use lasts 8 hours. The guest selects the arrival time.
+- B1 includes 2 guests; B2 and B3 include 4 each. Each additional guest costs $25 per booking year-round, for day use and overnight stays, subject to approval. Parties over the existing online request limit (2/4/6) are referred to WhatsApp.
 - The database applies capacity and pricing rules. Confirmed stays and owner blocks reserve their slot. Pending requests can overlap until one is confirmed.
 - Christmas Eve and New Year's Eve requests go through WhatsApp for a separate quote.
 - Guest details stay in a private database schema. The guest receives a reference after Supabase accepts the request.
