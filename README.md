@@ -27,3 +27,11 @@ To update a cabin photo, replace its matching entrance image in the assets folde
 - Christmas Eve and New Year's Eve requests go through WhatsApp for a separate quote.
 - Guest details stay in a private database schema. The guest receives a reference after Supabase accepts the request.
 - The site offers WhatsApp when booking is unavailable. Supabase Free can pause after a week of low activity. Supabase paid plans prevent inactivity pausing. [Supabase project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)
+
+## Owner guest records
+
+Under Manage bookings, use Edit guest details on a booking. A guest correction preserves the agreed total, payment, status, dates and bungalow. If someone else updated the record, reopen it first. Blocks have no customer details.
+
+Email and WhatsApp permission is recorded separately per contact, across stays. Record only explicit opt-ins. To withdraw permission, uncheck the channel and save while the original address or number is still on the booking. Changing an address does not revoke consent for the previous address. Use consistent international phone numbers.
+
+Download customers & bookings creates a CSV on the device where you confirm the download. Use a trusted device. History contains one row per booking across all statuses, excluding blocks and private notes. Use the separate opt-in lists for offers. Import phone columns as text. The leading apostrophe protects spreadsheet values. Each opt-in list keeps the latest booking name for that contact. Re-export before use to pick up withdrawals.
