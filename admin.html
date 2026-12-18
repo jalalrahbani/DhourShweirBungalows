@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex" />
   <title>Bookings | Dhour Shweir Bungalows</title>
   <link rel="icon" type="image/png" href="assets/dhour-el-shweir-logo.png" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=window1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
@@ -142,12 +142,15 @@
             <button type="submit" class="button primary">Save block</button>
           </form>
         </details>
-        <div class="owner-list" id="bookings"></div>
-        <nav class="owner-toolbar pagination" aria-label="Booking pages">
-          <button type="button" class="button outline" id="previous">Previous</button>
-          <p id="page-label"></p>
-          <button type="button" class="button outline" id="next">Next</button>
-        </nav>
+        <section class="booking-window" aria-label="Booking list">
+          <div class="window-tools">
+            <button type="button" id="previous" aria-controls="bookings">↑ Newer</button>
+            <span id="page-label" role="status">Bookings</span>
+            <button type="button" id="next" aria-controls="bookings">Older ↓</button>
+          </div>
+          <div class="owner-list" id="bookings" tabindex="0" role="region" aria-label="Bookings, scroll for more"></div>
+          <button type="button" id="window-retry" class="button outline" hidden>Try again</button>
+        </section>
       </section>
     </div>
   </main>
@@ -166,6 +169,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="admin.js"></script>
+  <script type="module" src="admin.js?v=window1"></script>
 </body>
 </html>
