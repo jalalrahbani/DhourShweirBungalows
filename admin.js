@@ -11,12 +11,9 @@ const phoneForm = field('phone-booking');
 const cancelDialog = field('cancel-dialog');
 const cancelForm = field('cancel-booking');
 let token = '';
-let offset = 0;
 let busy = false;
-let hasNext = false;
 let phoneRequest = null;
 let bookingToCancel = '';
-const pageSize = 25;
 
 function say(message, state = '') {
   status.textContent = message;
@@ -36,8 +33,7 @@ function signOut(message = '') {
   downloads.open = false;
   exportStatus.textContent = '';
   token = '';
-  offset = 0;
-  hasNext = false;
+  resetWindow();
   phoneRequest = null;
   phoneForm.reset();
   syncPhoneCapacity();
@@ -116,21 +112,127 @@ function renderBooking(booking, container) {
   container.append(card);
 }
 
-async function refresh() {
-  let bookings = await rpc('owner_list', { page_offset: offset }, token);
-  if (!bookings.length && offset > 0) {
-    offset -= pageSize;
-    bookings = await rpc('owner_list', { page_offset: offset }, token);
-  }
-  list.replaceChildren();
-  if (!bookings.length) write(list, 'p', 'No booking requests yet.', 'owner-card');
-  bookings.forEach(booking => renderBooking(booking, list));
-  hasNext = bookings.length === pageSize;
-  field('page-label').textContent = 'Page ' + (offset / pageSize + 1);
+// Keep only three batches of variable-height cards. Restore the shared card's
+// screen position after prepending or trimming, even when notes wrap on mobile.
+const previous = field('previous');
+const next = field('next');
+const windowLabel = field('page-label');
+const retry = field('window-retry');
+const batchSize = 6;
+let epoch = 0;
+let loading = false;
+let nearby = false;
+let newer = false;
+let older = true;
+let failed = null;
+let scheduled = false;
+
+function windowControls() {
+  const blocked = busy || loading || failed !== null;
+  previous.disabled = blocked || (!newer && list.scrollTop <= 1);
+  next.disabled = blocked || (!older && list.scrollHeight - list.scrollTop <= list.clientHeight + 1);
+  list.setAttribute('aria-busy', String(loading));
+  retry.hidden = failed === null;
+  const count = list.childElementCount;
+  windowLabel.textContent = failed !== null ? 'Could not load bookings' :
+    loading ? 'Loading…' : !count ? (older ? 'Bookings' : 'No bookings') :
+    count + ' loaded' + (!older ? ' · End' : '');
 }
 
+function resetWindow() {
+  epoch++;
+  loading = newer = false;
+  older = true;
+  failed = null;
+  list.replaceChildren();
+  list.scrollTop = 0;
+  windowControls();
+}
+
+function addCards(batch, up) {
+  const items = batch.slice(0,batchSize);
+  if (up) items.reverse();
+  const existing = new Set([...list.children].map(card => card.dataset.booking));
+  if (items.some(item => existing.has(item.id))) throw new Error('List changed. Refresh bookings.');
+  const fragment = document.createDocumentFragment();
+  for (const item of items) {
+    renderBooking(item, fragment);
+    fragment.lastElementChild.dataset.booking = item.id;
+  }
+  const anchor = up ? list.firstElementChild : list.lastElementChild;
+  const top = anchor?.getBoundingClientRect().top;
+  if (up) {
+    newer = batch.length > batchSize;
+    list.prepend(fragment);
+  } else {
+    older = batch.length > batchSize;
+    list.append(fragment);
+  }
+  while (list.childElementCount > batchSize * 3) {
+    const removed = up ? list.lastElementChild : list.firstElementChild;
+    if (removed.contains(document.activeElement)) list.focus({preventScroll:true});
+    removed.remove();
+    if (up) older = true;
+    else newer = true;
+  }
+  if (anchor) list.scrollTop += anchor.getBoundingClientRect().top - top;
+}
+
+async function loadCards(up, advance = false) {
+  if (!token || loading || busy || (up ? !newer : !older)) return;
+  const request = epoch;
+  const edge = up ? list.firstElementChild : list.lastElementChild;
+  loading = true;
+  failed = null;
+  windowControls();
+  try {
+    const rows = await rpc('owner_window',{p_anchor:edge?.dataset.booking ?? null,p_newer:up},token);
+    if (request !== epoch) return;
+    addCards(rows,up);
+    if (advance && edge) scrollPanel(up);
+  } catch (error) {
+    if (request !== epoch) return;
+    if ([401,403].includes(error.status)) signOut(error.message);
+    else failed = up;
+  } finally {
+    if (request === epoch) {
+      loading = false;
+      windowControls();
+      if (failed === null && older && list.scrollHeight <= list.clientHeight) checkWindow();
+    }
+  }
+}
+
+function checkWindow() {
+  if (scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(() => {
+    scheduled = false;
+    windowControls();
+    if (!nearby || busy || loading || failed !== null || !token) return;
+    if (newer && list.scrollTop < 160) loadCards(true);
+    else if (older && list.scrollHeight - list.scrollTop - list.clientHeight < 200) loadCards(false);
+  });
+}
+function scrollPanel(up) {
+  const distance = up ? list.scrollTop : list.scrollHeight - list.scrollTop - list.clientHeight;
+  if (distance <= 1) return loadCards(up,true);
+  list.scrollBy({top:(up ? -1 : 1) * list.clientHeight * .85,
+    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+}
+previous.onclick = () => scrollPanel(true);
+next.onclick = () => scrollPanel(false);
+retry.onclick = () => loadCards(failed === true);
+list.addEventListener('scroll',checkWindow,{passive:true});
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    nearby = entry.isIntersecting;
+    checkWindow();
+  },{rootMargin:'320px 0px'}).observe(list);
+} else nearby = true;
+
 async function refreshWorkspace() {
-  await refresh();
+  resetWindow();
   await refreshOverview(token, renderBooking);
 }
 
@@ -152,10 +254,9 @@ async function run(message, operation, localStatus = status) {
       localStatus.textContent = error.message;
     }
   } finally {
-    controls.filter(button => !['previous', 'next'].includes(button.id)).forEach(button => { button.disabled = false; });
-    field('previous').disabled = offset === 0;
-    field('next').disabled = !hasNext;
+    controls.forEach(button => { button.disabled = false; });
     busy = false;
+    checkWindow();
   }
 }
 
@@ -267,20 +368,6 @@ for (const [id, direction] of [['day-prev', -1], ['day-next', 1]]) {
   field(id).addEventListener('click', () => run('Loading day…', async () => {
     await stepOverviewDay(direction, token);
     say('');
-  }));
-}
-
-for (const [id, direction] of [['previous', -1], ['next', 1]]) {
-  field(id).addEventListener('click', () => run('Loading…', async () => {
-    const priorOffset = offset;
-    offset += direction * pageSize;
-    try {
-      await refresh();
-      say('');
-    } catch (error) {
-      offset = priorOffset;
-      throw error;
-    }
   }));
 }
 

@@ -270,3 +270,43 @@ textarea { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* The sign-in screen fills only the space below the navigation. */
+.owner-page:has(#login:not([hidden])) {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr);
+}
+.owner-main:has(#login:not([hidden])) {
+  display: grid;
+  place-content: center;
+  grid-template-columns: min(100%, 430px);
+  padding-block: 28px;
+}
+.owner-main:has(#login:not([hidden])) :is(h1, #owner-status, h2) { text-align: center; }
+#login { width: 100%; max-width: 430px; margin: 0 auto; }
+#login h2 { font-size: clamp(1.65rem, 4vw, 2.15rem); }
+#login input, #login .form-row { min-width: 0; width: 100%; }
+.booking-window { border-radius: 16px; background: #eef1e9; border: 1px solid var(--line); overflow: hidden; margin-top: 16px; }
+.window-tools { display: flex; justify-content: space-between; align-items: center; background: var(--forest); color: white; padding: 7px 10px; gap: 5px; }
+.window-tools button { border: 1px solid #ffffff70; background: transparent; color: white; border-radius: 24px; padding: 8px 12px; font-size: .86rem; cursor: pointer; white-space: nowrap; }
+.window-tools button:disabled { opacity: .5; cursor: default; }
+.window-tools button:enabled:hover { background: var(--forest-light); }
+.window-tools button:focus-visible { outline-color: white; }
+#page-label { text-align: center; font-size: .84rem; font-variant-numeric: tabular-nums; }
+#bookings { display: block; height: clamp(280px, 58dvh, 640px); overflow-y: auto; overflow-anchor: none; scrollbar-gutter: stable; scrollbar-color: var(--forest-light) transparent; padding: 12px; margin: 0; }
+#bookings:focus-visible { outline-offset: -3px; }
+#bookings > .reservation { padding: clamp(14px, 2vw, 22px); }
+#bookings > .reservation + .reservation { margin-top: 10px; }
+#bookings .owner-toolbar { flex-wrap: wrap; }
+#window-retry { margin: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  #bookings > .reservation { animation: card-in .2s ease-out; }
+  @keyframes card-in { from { opacity: .3; } to { opacity: 1; } }
+}
+@media (max-width: 500px) {
+  .window-tools button { padding: 8px; font-size: .78rem; }
+  #page-label { font-size: .75rem; }
+  #bookings { padding: 7px; }
+}
