@@ -64,8 +64,7 @@ function renderBooking(booking, container) {
   write(card, 'p', localTime(booking.starts_at) + ' → ' + localTime(booking.ends_at));
   if (!isBlock) {
     const source = booking.booking_source === 'phone' ? 'Phone booking' : 'Website';
-    write(card, 'p', reference(booking.id) + ' · ' + source + ' · ' + booking.guests + ' guests · ' + money(booking.amount) +
-      (booking.payment_confirmed_at ? ' · Whish payment recorded' : ''));
+    write(card, 'p', reference(booking.id) + ' · ' + source + ' · ' + booking.guests + ' guests · ' + usd(booking.amount) + ' · ' + paymentText(booking));
     const contact = [booking.email, booking.phone].filter(Boolean).join(' · ');
     if (contact) write(card, 'p', contact);
   }
@@ -91,7 +90,7 @@ function renderBooking(booking, container) {
   }
 
   if (!isBlock) {
-    const edit = write(actions, 'button', 'Edit guest details', 'button outline');
+    const edit = write(actions, 'button', 'Edit booking', 'button outline');
     edit.type = 'button';
     edit.onclick = () => editGuest(booking);
   }
@@ -285,16 +284,34 @@ for (const [id, direction] of [['previous', -1], ['next', 1]]) {
   }));
 }
 
-// Guest corrections never change the reservation slot, agreed total or payment.
+function usd(value) {
+  return Number.isInteger(value) ? money(value) : new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(value);
+}
+
+function paymentText(booking) {
+  const state = booking.payment_status || (booking.payment_confirmed_at ? 'paid' : 'unknown');
+  return state === 'partial' ? 'Paid ' + usd(booking.partial_paid) + ' of ' + usd(booking.amount)
+    : 'Payment ' + state;
+}
 const editor = document.createElement('dialog');
 editor.className = 'owner-card cancel-dialog';
 editor.setAttribute('aria-labelledby','edit-heading');
 editor.innerHTML = `<form class="booking-form" autocomplete="off">
-  <h2 id="edit-heading">Edit guest details</h2>
+  <h2 id="edit-heading">Edit booking</h2>
   <p id="edit-summary"></p>
   <label class="form-row">Guest name<input name="guest_name" required minlength="2" maxlength="100"></label>
   <label class="form-row">Guests<input name="guests" required type="number" min="1"></label>
-  <p>Changing the guest count keeps the agreed total and payment unchanged.</p>
+  <label class="form-row">Arrival · Lebanon time<input type="datetime-local" name="arrival" required></label>
+  <label class="form-row">Departure · Lebanon time<input type="datetime-local" name="departure" required></label>
+  <label class="form-row">Agreed total (USD)<input type="number" name="total" min="0" max="9999999999.99" step="0.01" required></label>
+  <label class="form-row">Payment status<select name="payment">
+    <option value="unknown">Unknown</option><option value="unpaid">Unpaid</option>
+    <option value="partial">Partially paid</option><option value="paid">Paid in full</option>
+    <option value="refunded">Refunded</option>
+  </select></label>
+  <div id="partial-row" hidden><label class="form-row">Amount received (USD)<input type="number" name="received" min="0.01" step="0.01"></label></div>
+  <p id="edit-balance" role="status"></p>
+  <p>Price stays as entered. Payment edits only update your records. They do not collect or refund money, confirm requests or cancel stays.</p>
   <label class="form-row">Email<input name="email" type="email" maxlength="254"></label>
   <label class="form-row">Phone<input name="phone" type="tel" maxlength="32" placeholder="+961…"></label>
   <label class="form-row">Notes<textarea name="notes" maxlength="800" rows="2"></textarea></label>
@@ -306,10 +323,22 @@ document.body.append(editor);
 const editForm = editor.querySelector('form');
 const inputs = editForm.elements;
 let editing;
+function syncPayment() {
+  const partial = inputs.payment.value === 'partial';
+  field('partial-row').hidden = !partial;
+  inputs.received.disabled = !partial;
+  inputs.received.required = partial;
+  const remaining = Math.round(Number(inputs.total.value)*100) - Math.round(Number(inputs.received.value)*100);
+  inputs.received.setCustomValidity(partial && remaining <= 0 ? 'Enter less than the total or choose Paid in full.' : '');
+  field('edit-balance').textContent = partial && remaining > 0 ? 'Balance due · ' + usd(remaining/100) : '';
+}
+editForm.addEventListener('input',syncPayment);
+inputs.payment.addEventListener('change',syncPayment);
 function clearEditor() {
   editor.close();
   editForm.reset();
   editing = null;
+  syncPayment();
   field('edit-summary').textContent = '';
   field('edit-status').textContent = '';
 }
@@ -319,30 +348,47 @@ editor.oncancel = event => {
   if (!busy) clearEditor();
 };
 function editGuest(booking) {
-  run('Loading guest details…', async () => {
+  run('Loading booking…', async () => {
     const data = await rpc('owner_details', {p_id: booking.id}, token);
     editing = {id:booking.id, ...data};
-    for (const key of ['guest_name','guests','email','phone','notes']) inputs[key].value = data[key];
+    for (const key of ['guest_name','guests','email','phone','notes','arrival','departure']) inputs[key].value = data[key];
+    inputs.total.value = data.amount;
+    inputs.payment.value = data.payment_status;
+    inputs.received.value = data.partial_paid ?? '';
+    syncPayment();
     inputs.guests.max = cabins[booking.cabin].capacity;
-    field('edit-summary').textContent = [reference(booking.id),booking.cabin.toUpperCase(),localTime(booking.starts_at),money(booking.amount)].join(' · ');
+    field('edit-summary').textContent = [reference(booking.id),booking.cabin.toUpperCase(),data.kind,data.status].join(' · ');
     say('');
     editor.showModal();
   });
 }
 editForm.onsubmit = event => {
   event.preventDefault();
+  const arrival = inputs.arrival.value;
+  const departure = inputs.departure.value;
+  if (departure <= arrival) {
+    field('edit-status').textContent = 'Departure must follow arrival.';
+    return;
+  }
+  const moved = arrival !== editing.arrival || departure !== editing.departure;
+  if (moved && editing.status === 'confirmed' && !window.confirm('Move this confirmed stay to ' +
+    arrival.replace('T',' ') + ' through ' + departure.replace('T',' ') + ' Lebanon time? This will release its previous dates.')) return;
+  if (inputs.payment.value === 'paid' && Number(inputs.total.value) !== editing.amount &&
+      !window.confirm('Record the new total of ' + usd(Number(inputs.total.value)) + ' as fully paid?')) return;
   run('Saving…', async () => {
     const email = inputs.email.value.trim().toLowerCase();
     const phone = inputs.phone.value.trim();
-    await rpc('owner_edit', {
+    await rpc('owner_correct', {
       p_id: editing.id, p_version: editing.version, p_name: inputs.guest_name.value.trim(),
       p_email: email, p_phone: phone, p_guests: Number(inputs.guests.value), p_notes: inputs.notes.value.trim(),
-      p_email_ok: null, p_phone_ok: null
+      p_arrival:arrival, p_departure:departure, p_total:Number(inputs.total.value),
+      p_payment:inputs.payment.value, p_partial:inputs.payment.value === 'partial' ? Number(inputs.received.value) : null
     }, token);
+    if (moved) selectOverviewDate(arrival.slice(0,10));
     clearEditor();
     try {
       await refreshWorkspace();
-      say('Guest details saved.', 'success');
+      say('Booking saved.', 'success');
     } catch (error) {
       if ([401,403].includes(error.status)) throw error;
       say('Saved. Refresh to see updated bookings.', 'error');
@@ -362,7 +408,7 @@ function buildReport(rows, mode) {
   const email = mode === 'email';
   const columns = all
     ? ['reference','id','guest_name','email','phone','guests','cabin','kind','status','booking_source',
-       'arrival_beirut','departure_beirut','amount_usd','created_at','payment_confirmed_at','cancelled_at']
+       'arrival_beirut','departure_beirut','amount_usd','payment_status','partial_paid','created_at','payment_confirmed_at','cancelled_at']
     : ['guest_name',email ? 'email' : 'phone'];
   const lines = [columns.join(',')];
   const seen = new Set();

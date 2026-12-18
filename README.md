@@ -30,6 +30,6 @@ To update a cabin photo, replace its matching entrance image in the assets folde
 
 ## Owner guest records
 
-Under Manage bookings, use Edit guest details on a booking. A guest correction preserves the agreed total, payment, status, dates and bungalow. If someone else updated the record, reopen it first. Blocks have no customer details.
+Choose Edit booking from a calendar day or Manage bookings. Enter local Lebanon dates and the agreed USD total, including cents. Prices are manual. Changes to dates or guest counts do not reprice the stay. Payment tracking (unknown, unpaid, partial, paid or refunded) is independent of reservation status and moves no funds. A full payment records the confirmation time. For partial payments enter the amount received. Use the existing confirmation action to secure pending dates after full payment. Calendar totals represent booking value, not cash collected. If someone else updated the record, reopen it first. Owner blocks are excluded.
 
 Download customers & bookings creates CSV files on the device where you confirm the download. Use a trusted device. History includes all booking statuses, excluding blocks and private notes. Email downloads and WhatsApp downloads include all recorded contacts, once per address or number, with the latest booking name. Phone numbers are not verified WhatsApp accounts. These lists do not establish marketing permission. Import phone columns as text. The leading apostrophe protects spreadsheet values.
