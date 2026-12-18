@@ -1,5 +1,5 @@
 import { api, cabins, localTime, money, reference, rpc } from './booking-api.js';
-import { changeOverviewMonth, refreshOverview, resetOverview, selectOverviewDate, stepOverviewDay } from './admin-overview.js';
+import { changeOverviewMonth, refreshOverview, resetOverview, selectOverviewDate, stepOverviewDay } from './admin-overview.js?v=year-chart1';
 
 const field = (id) => document.getElementById(id);
 const login = field('login');

@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex" />
   <title>Bookings | Dhour Shweir Bungalows</title>
   <link rel="icon" type="image/png" href="assets/dhour-el-shweir-logo.png" />
-  <link rel="stylesheet" href="styles.css?v=window1" />
+  <link rel="stylesheet" href="styles.css?v=year-chart1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
@@ -72,6 +72,23 @@
       </section>
       <section class="owner-card owner-analytics" id="owner-analytics" aria-labelledby="analytics-heading">
         <h2 id="analytics-heading">Monthly analytics</h2>
+        <section class="year-chart" aria-labelledby="year-chart-heading">
+          <div class="year-chart-header">
+            <div><p class="year-chart-kicker">YEAR AT A GLANCE</p><h3 id="year-chart-heading">Monthly bookings</h3></div>
+            <div class="year-chart-controls">
+              <label for="year-chart-year">Year<select id="year-chart-year" disabled></select></label>
+              <label for="year-chart-metric">Show<select id="year-chart-metric">
+                <option value="bookings">Bookings by bungalow</option>
+                <option value="revenue">Total revenue</option>
+                <option value="split">Revenue by bungalow</option>
+              </select></label>
+            </div>
+          </div>
+          <p class="owner-muted" id="year-chart-note" role="status"></p>
+          <div id="year-chart-legend" class="year-chart-legend" aria-hidden="true"></div>
+          <div id="year-chart-plot" class="year-chart-plot" role="region" aria-label="Monthly chart" tabindex="0"></div>
+          <details id="year-chart-details" hidden><summary>View monthly figures</summary><div id="year-chart-table"></div></details>
+        </section>
         <p class="owner-muted" id="analytics-month"></p>
         <dl class="analytics-totals">
           <div><dt>Confirmed stays</dt><dd id="analytics-confirmed">—</dd></div>
@@ -169,6 +186,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="admin.js?v=window1"></script>
+  <script type="module" src="admin.js?v=year-chart1"></script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { createYearChart } from './admin-year-chart.js?v=1';
 import { cabins, localTime, reference, rpc, zone } from './booking-api.js';
 
 const field = id => document.getElementById(id);
@@ -124,6 +125,7 @@ function renderCalendar() {
 const dollars = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
 const monthName = key => monthFormatter.format(parseDate(key));
 const heading = field('analytics-heading');
+const yearChart = createYearChart(rpc, zone);
 heading.textContent = 'Booking analytics';
 const toolbar = document.createElement('div');
 toolbar.className = 'owner-toolbar';
@@ -224,6 +226,7 @@ function renderAnalytics() {
 
 export function resetOverview() {
   ++generation;
+  yearChart.reset();
   analyticsToken = '';
   analytics = null;
   period.replaceChildren();
@@ -279,7 +282,7 @@ export async function refreshOverview(token, bookingRenderer) {
   }
   renderCalendar();
   analyticsToken = token;
-  await loadAnalytics();
+  await Promise.all([loadAnalytics(), yearChart.refresh(token)]);
 }
 
 cabinFilter.addEventListener('change', renderCalendar);

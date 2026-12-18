@@ -310,3 +310,32 @@ textarea { resize: vertical; }
   #page-label { font-size: .75rem; }
   #bookings { padding: 7px; }
 }
+
+/* Private owner analytics: one lightweight annual chart, three views. */
+.year-chart{--chart-b1:#397454;--chart-b2:#a5612d;--chart-b3:#4a72a0;--chart-total:#315f50;margin:14px 0 22px;padding:clamp(12px,2.8vw,24px);border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#f5f9f5,#fff 65%);min-width:0}
+.year-chart-header,.year-chart-controls,.year-chart-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.year-chart-header{justify-content:space-between;align-items:flex-end}
+.year-chart-header h3{margin:3px 0 0}
+.year-chart-kicker{margin:0;color:#376451;font-size:.72rem;font-weight:700;letter-spacing:.14em}
+.year-chart-controls label{display:grid;gap:3px;font-size:.76rem;font-weight:700}
+.year-chart-controls select{font:inherit;font-size:.88rem;border:1px solid var(--line);border-radius:7px;background:#fff;padding:7px}
+.year-chart>p{min-height:1.5em;margin:9px 0;font-size:.86rem}
+.year-chart-legend{font-size:.78rem;font-weight:700;min-height:1.2em}
+.year-chart-legend span::before{content:'';display:inline-block;width:.7em;height:.7em;border-radius:2px;margin-right:.36em;background:var(--series)}
+.year-chart [data-series=b1]{--series:var(--chart-b1)}
+.year-chart [data-series=b2]{--series:var(--chart-b2)}
+.year-chart [data-series=b3]{--series:var(--chart-b3)}
+.year-chart [data-series=total]{--series:var(--chart-total)}
+.year-chart-plot{overflow-x:auto;min-height:166px}
+.year-chart-plot svg{display:block;width:100%;min-width:590px;height:auto}
+.year-chart-plot text{fill:#475851;font:12px Inter,system-ui,sans-serif}
+.year-chart-grid{stroke:#dce5df;stroke-width:1}
+.year-chart-bar{fill:var(--series);transform-box:fill-box;transform-origin:center bottom;animation:year-chart-rise 265ms ease-out both}
+@keyframes year-chart-rise{from{transform:scaleY(.12);opacity:.42}to{transform:scaleY(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.year-chart-bar{animation:none}}
+.year-chart details{margin-top:7px;font-size:.83rem}
+.year-chart summary{cursor:pointer;font-weight:700}
+.year-chart table{width:100%;margin-top:8px;border-collapse:collapse;text-align:right}
+.year-chart caption{text-align:left;padding:0 0 4px}
+.year-chart th,.year-chart td{padding:5px;border-bottom:1px solid var(--line)}
+.year-chart tr>*:first-child{text-align:left}
