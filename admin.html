@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
   <title>Bookings | Dhour Shweir Bungalows</title>
+  <meta name="theme-color" content="#204d40" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Bungalow Admin" />
+  <link rel="manifest" href="admin.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/owner-app-180.png" />
   <link rel="icon" type="image/png" href="assets/dhour-el-shweir-logo.png" />
   <link rel="stylesheet" href="styles.css?v=year-chart1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -170,6 +175,13 @@
         </section>
       </section>
     </div>
+    <details class="owner-card" id="owner-install-help">
+      <summary>Install the owner app</summary>
+      <p><strong>Android:</strong> Open this page in Chrome, tap the three-dot menu, then choose <strong>Add to home screen</strong> and <strong>Install</strong> if offered.</p>
+      <p><strong>iPhone:</strong> Open this page in Safari, tap <strong>Share</strong> and <strong>Add to Home Screen</strong>, then turn on <strong>Open as Web App</strong> if shown.</p>
+      <p>Use your own owner login. The app needs an internet connection to show live bookings.</p>
+      <button class="button primary" id="owner-install-button" type="button" hidden>Install app</button>
+    </details>
   </main>
   <dialog id="cancel-dialog" class="owner-card cancel-dialog" aria-labelledby="cancel-title">
     <form id="cancel-booking" class="booking-form">
@@ -186,6 +198,7 @@
       </div>
     </form>
   </dialog>
+  <script defer src="admin-install.js"></script>
   <script type="module" src="admin.js?v=year-chart1"></script>
 </body>
 </html>

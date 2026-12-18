@@ -1,0 +1,14 @@
+{
+  "id": "./admin.html",
+  "name": "Dhour Shweir Bungalows Admin",
+  "short_name": "Bungalow Admin",
+  "start_url": "./admin.html",
+  "scope": "./admin.html",
+  "display": "standalone",
+  "background_color": "#fffcea",
+  "theme_color": "#204d40",
+  "icons": [
+    { "src": "./assets/owner-app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/owner-app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

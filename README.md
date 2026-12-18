@@ -28,6 +28,10 @@ To update a cabin photo, replace its matching entrance image in the assets folde
 - Guest details stay in a private database schema. The guest receives a reference after Supabase accepts the request.
 - The site offers WhatsApp when booking is unavailable. Supabase Free can pause after a week of low activity. Supabase paid plans prevent inactivity pausing. [Supabase project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)
 
+## Install the owner dashboard
+
+Open the [live owner dashboard](https://jalalrahbani.github.io/DhourShweirBungalows/admin.html) directly in Chrome on Android or Safari on iPhone. In Chrome, choose **Add to home screen**, then **Install** if offered. In Safari, choose **Share → Add to Home Screen**, turn on **Open as Web App** if shown, and tap **Add**. The home-screen app uses the same live dashboard and requires internet access and each owner's existing login. Installing it does not grant account access or cache booking data for offline use.
+
 ## Owner guest records
 
 Choose Edit booking from a calendar day or Manage bookings. Enter local Lebanon dates and the agreed USD total, including cents. Prices are manual. Changes to dates or guest counts do not reprice the stay. Payment tracking (unknown, unpaid, partial, paid or refunded) is independent of reservation status and moves no funds. A full payment records the confirmation time. For partial payments enter the amount received. Use the existing confirmation action to secure pending dates after full payment. Calendar totals represent booking value, not cash collected. If someone else updated the record, reopen it first. Owner blocks are excluded.
