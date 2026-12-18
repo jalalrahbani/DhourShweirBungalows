@@ -1,4 +1,4 @@
-import { cabins, localTime, money, reference, rpc, zone } from './booking-api.js';
+import { cabins, localTime, reference, rpc, zone } from './booking-api.js';
 
 const field = id => document.getElementById(id);
 const calendarDays = field('calendar-days');
@@ -126,7 +126,7 @@ function renderAnalytics() {
   field('analytics-month').textContent = monthFormatter.format(parseDate(month));
   field('analytics-confirmed').textContent = totals?.confirmed ?? '—';
   field('analytics-pending').textContent = totals?.pending ?? '—';
-  field('analytics-value').textContent = totals ? money(totals.confirmed_value) : '—';
+  field('analytics-value').textContent = totals ? new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2}).format(totals.confirmed_value) : '—';
   const cancellations = overview?.cancellations ?? [];
   field('analytics-cancelled').textContent = overview ? cancellations.length : '—';
   const report = field('analytics-cancellations');
