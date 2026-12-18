@@ -298,12 +298,6 @@ editor.innerHTML = `<form class="booking-form" autocomplete="off">
   <label class="form-row">Email<input name="email" type="email" maxlength="254"></label>
   <label class="form-row">Phone<input name="phone" type="tel" maxlength="32" placeholder="+961…"></label>
   <label class="form-row">Notes<textarea name="notes" maxlength="800" rows="2"></textarea></label>
-  <fieldset><legend>Permission for offers</legend>
-    <p>Check only with explicit permission. Changes apply across bookings for the same address or number. Uncheck before saving to opt out.</p>
-    <label><input type="checkbox" name="email_ok" style="width:auto"> Email</label>
-    <label><input type="checkbox" name="phone_ok" style="width:auto"> WhatsApp</label>
-    <p>New contact details do not inherit permission. Existing permissions for other contacts stay unchanged.</p>
-  </fieldset>
   <p class="form-status" role="status" id="edit-status"></p>
   <div class="booking-actions"><button type="button" class="button outline">Discard</button>
   <button type="submit" class="button primary">Save changes</button></div>
@@ -324,18 +318,12 @@ editor.oncancel = event => {
   event.preventDefault();
   if (!busy) clearEditor();
 };
-for (const key of ['email','phone']) {
-  inputs[key].oninput = () => {
-    inputs[key + '_ok'].checked = false;
-  };
-}
 function editGuest(booking) {
   run('Loading guest details…', async () => {
     const data = await rpc('owner_details', {p_id: booking.id}, token);
     editing = {id:booking.id, ...data};
     for (const key of ['guest_name','guests','email','phone','notes']) inputs[key].value = data[key];
     inputs.guests.max = cabins[booking.cabin].capacity;
-    for (const key of ['email_ok','phone_ok']) inputs[key].checked = data[key];
     field('edit-summary').textContent = [reference(booking.id),booking.cabin.toUpperCase(),localTime(booking.starts_at),money(booking.amount)].join(' · ');
     say('');
     editor.showModal();
@@ -346,13 +334,10 @@ editForm.onsubmit = event => {
   run('Saving…', async () => {
     const email = inputs.email.value.trim().toLowerCase();
     const phone = inputs.phone.value.trim();
-    // A new contact may already have permissions from another booking.
-    const permission = (key, same) => inputs[key + '_ok'].checked ? true : same ? false : null;
     await rpc('owner_edit', {
       p_id: editing.id, p_version: editing.version, p_name: inputs.guest_name.value.trim(),
       p_email: email, p_phone: phone, p_guests: Number(inputs.guests.value), p_notes: inputs.notes.value.trim(),
-      p_email_ok: permission('email',email === editing.email.toLowerCase()),
-      p_phone_ok: permission('phone',phone.replace(/\D/g,'') === editing.phone.replace(/\D/g,''))
+      p_email_ok: null, p_phone_ok: null
     }, token);
     clearEditor();
     try {
@@ -375,12 +360,10 @@ function csvCell(value, phone = false) {
 function buildReport(rows, mode) {
   const all = mode === 'history';
   const email = mode === 'email';
-  const channel = email ? 'email' : 'whatsapp';
   const columns = all
     ? ['reference','id','guest_name','email','phone','guests','cabin','kind','status','booking_source',
-       'arrival_beirut','departure_beirut','amount_usd','created_at','payment_confirmed_at','cancelled_at',
-       'email_opt_in','email_updated','whatsapp_opt_in','whatsapp_updated']
-    : ['guest_name',email ? 'email' : 'phone','permission_recorded_at'];
+       'arrival_beirut','departure_beirut','amount_usd','created_at','payment_confirmed_at','cancelled_at']
+    : ['guest_name',email ? 'email' : 'phone'];
   const lines = [columns.join(',')];
   const seen = new Set();
   rows.sort((a,b) => Date.parse(b.created_at) - Date.parse(a.created_at));
@@ -388,12 +371,11 @@ function buildReport(rows, mode) {
     if (row.kind === 'block') continue;
     if (!all) {
       const key = email ? row.email.trim().toLowerCase() : row.phone.replace(/\D/g,'');
-      if (!key || !row[channel + '_opt_in'] || seen.has(key)) continue;
+      if (!key || seen.has(key)) continue;
       seen.add(key);
     }
     const data = {...row, reference:reference(row.id), amount_usd:row.amount,
-      arrival_beirut:localTime(row.starts_at), departure_beirut:localTime(row.ends_at),
-      permission_recorded_at:row[channel + '_updated']};
+      arrival_beirut:localTime(row.starts_at), departure_beirut:localTime(row.ends_at)};
     lines.push(columns.map(key => csvCell(data[key],key === 'phone')).join(','));
   }
   return {csv:'\uFEFF' + lines.join('\r\n') + '\r\n', count:lines.length - 1};
@@ -417,7 +399,7 @@ async function collectBookings(fetchPage) {
 const downloads = document.createElement('details');
 downloads.className = 'owner-card';
 write(downloads,'summary','Download customers & bookings (CSV)');
-write(downloads,'p','History includes all booking statuses and contact details, excluding owner blocks and private notes. Offer lists include only opted-in contacts, once per address or number.');
+write(downloads,'p','History includes all booking statuses and contact details, excluding owner blocks and private notes. Contact downloads include each recorded email address or phone number once.');
 write(downloads,'p','Files contain personal information. Download only on a trusted device. Import phone columns as text.');
 const choices = document.createElement('div');
 choices.className = 'booking-actions';
@@ -425,7 +407,7 @@ downloads.append(choices);
 const exportStatus = write(downloads,'p','','form-status');
 exportStatus.setAttribute('role','status');
 field('refresh').closest('.owner-toolbar').after(downloads);
-for (const [mode,label] of [['history','Booking history'],['email','Email opt-ins'],['whatsapp','WhatsApp opt-ins']]) {
+for (const [mode,label] of [['history','Booking history'],['email','Email downloads'],['whatsapp','WhatsApp downloads']]) {
   const button = write(choices,'button',label,'button outline');
   button.type = 'button';
   button.onclick = () => {
