@@ -121,17 +121,81 @@ function renderCalendar() {
   showDate();
 }
 
+const dollars = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
+const monthName = key => monthFormatter.format(parseDate(key));
+const heading = field('analytics-heading');
+heading.textContent = 'Booking analytics';
+const toolbar = document.createElement('div');
+toolbar.className = 'owner-toolbar';
+heading.before(toolbar);
+toolbar.append(heading);
+const periodLabel = label(toolbar,'label','View period','form-row');
+const period = label(periodLabel,'select','');
+period.id = 'analytics-period';
+label(period,'option','All time').value = '';
+const group = field('analytics-value').parentElement;
+const card = document.createElement('div');
+group.after(card);
+label(card,'dt','Average per confirmed stay');
+const average = label(card,'dd','—');
+group.parentElement.nextElementSibling.textContent = 'Confirmed stays include future reservations. Booking value is the agreed total, not payments received. Stays and requests count in their arrival month.';
+field('analytics-occupancy').nextElementSibling.textContent = 'Occupancy counts confirmed guest hours within the selected period. Owner blocks reduce available hours. All time uses full calendar months.';
+const caption = field('analytics-month');
+caption.setAttribute('role','status');
+let analytics = null;
+let analyticsToken = '';
+let generation = 0;
+
+function setPeriods(first,last) {
+  const selected = period.value;
+  const cursor = parseDate(last);
+  period.replaceChildren();
+  label(period,'option','All time').value = '';
+  for (let key = last; key >= first; key = dateKey(cursor)) {
+    label(period,'option',monthName(key)).value = key;
+    cursor.setUTCMonth(cursor.getUTCMonth()-1);
+  }
+  if (selected && (selected < first || selected > last)) {
+    label(period,'option',monthName(selected)).value = selected;
+  }
+  period.value = selected;
+}
+
+async function loadAnalytics() {
+  const id = ++generation;
+  period.disabled = true;
+  analytics = null;
+  renderAnalytics();
+  caption.textContent = 'Loading analytics…';
+  try {
+    const report = await rpc('owner_analytics',{month_start:period.value || null},analyticsToken);
+    if (id !== generation) return;
+    setPeriods(report.first_month,report.last_month);
+    analytics = report;
+    renderAnalytics();
+  } catch (error) {
+    if (id !== generation) return;
+    caption.textContent = [401,403].includes(error.status) ? 'Sign in again to view analytics.' : 'Analytics unavailable. Use Refresh to retry.';
+  } finally {
+    if (id === generation) period.disabled = false;
+  }
+}
+period.addEventListener('change',loadAnalytics);
+
 function renderAnalytics() {
-  const totals = overview?.totals;
-  field('analytics-month').textContent = monthFormatter.format(parseDate(month));
+  const totals = analytics?.totals;
+  const caption = field('analytics-month');
+  caption.textContent = !analytics ? '' : period.value ? monthName(period.value)
+    : 'All time · ' + monthName(analytics.first_month) + ' – ' + monthName(analytics.last_month);
+  average.textContent = totals?.average_value == null ? '—' : dollars.format(totals.average_value);
   field('analytics-confirmed').textContent = totals?.confirmed ?? '—';
   field('analytics-pending').textContent = totals?.pending ?? '—';
-  field('analytics-value').textContent = totals ? new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2}).format(totals.confirmed_value) : '—';
-  const cancellations = overview?.cancellations ?? [];
-  field('analytics-cancelled').textContent = overview ? cancellations.length : '—';
+  field('analytics-value').textContent = totals ? dollars.format(totals.confirmed_value) : '—';
+  const cancellations = analytics?.cancellations ?? [];
+  field('analytics-cancelled').textContent = analytics ? cancellations.length : '—';
   const report = field('analytics-cancellations');
   report.replaceChildren();
-  if (overview && !cancellations.length) label(report, 'li', 'No cancellations this month.', 'owner-muted');
+  if (analytics && !cancellations.length) label(report, 'li', 'No cancellations in this period.', 'owner-muted');
   for (const cancellation of cancellations) {
     const entry = label(report, 'li', '', 'cancellation-entry cabin-color');
     entry.dataset.cabin = cancellation.cabin;
@@ -142,7 +206,7 @@ function renderAnalytics() {
   }
   const occupancy = field('analytics-occupancy');
   occupancy.replaceChildren();
-  for (const cabin of overview?.occupancy ?? []) {
+  for (const cabin of analytics?.occupancy ?? []) {
     const row = label(occupancy, 'li', '', 'occupancy-row');
     const bungalow = cabin.cabin.toUpperCase();
     label(row, 'strong', bungalow);
@@ -159,6 +223,12 @@ function renderAnalytics() {
 }
 
 export function resetOverview() {
+  ++generation;
+  analyticsToken = '';
+  analytics = null;
+  period.replaceChildren();
+  label(period,'option','All time').value = '';
+  period.disabled = false;
   overview = null;
   selectedDay = todayFormatter.format(new Date());
   month = thisMonth();
@@ -177,7 +247,6 @@ export function changeOverviewMonth(direction) {
   selectedDay = month === thisMonth() ? todayFormatter.format(new Date()) : month;
   overview = null;
   renderCalendar();
-  renderAnalytics();
 }
 
 export function selectOverviewDate(date) {
@@ -206,10 +275,11 @@ export async function refreshOverview(token, bookingRenderer) {
   } catch (error) {
     if (error.status === 401 || error.status === 403) throw error;
     overview = null;
-    status.textContent = 'Calendar and analytics are temporarily unavailable. Use Refresh to try again.';
+    status.textContent = 'Calendar is temporarily unavailable. Use Refresh to try again.';
   }
   renderCalendar();
-  renderAnalytics();
+  analyticsToken = token;
+  await loadAnalytics();
 }
 
 cabinFilter.addEventListener('change', renderCalendar);
